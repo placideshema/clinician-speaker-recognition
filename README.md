@@ -115,8 +115,10 @@ python -m src.web_app
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The interface lets you
 enroll a clinician-only recording, choose a saved local profile, and analyze a
-conversation. Results include per-speaker similarity scores and a timeline
-aligned with audio playback. Enrollment and analysis run as background jobs;
+conversation. Results include per-speaker similarity scores, a speaker-turn
+timeline, and a timestamped transcript grouped by speaker. Click a transcript
+line to seek the original audio. Transcription is automatic and may contain
+errors. Enrollment and analysis run as background jobs;
 the interface displays stage and progress updates while the page remains
 responsive. The percentage is based on pyannote's segmentation and embedding
 batch callbacks, with the remaining percentage reserved for final diarization

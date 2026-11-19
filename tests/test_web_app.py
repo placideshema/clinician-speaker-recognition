@@ -73,7 +73,20 @@ class WebAppTests(unittest.TestCase):
                 create_profile("clinician_001", [np.array([1.0, 0.0])]),
                 profile_path,
             )
-            result = serialize_analysis(FakeDiarization(), profile_path, 0.75)
+            transcript = [
+                {
+                    "start": 0.2,
+                    "end": 1.0,
+                    "speaker": "SPEAKER_00",
+                    "text": " Example transcript.",
+                }
+            ]
+            result = serialize_analysis(
+                FakeDiarization(),
+                profile_path,
+                0.75,
+                transcript,
+            )
 
         self.assertEqual(result["clinician_id"], "clinician_001")
         self.assertEqual(result["speakers"][0]["role"], "Clinician match")
@@ -81,6 +94,7 @@ class WebAppTests(unittest.TestCase):
         self.assertFalse(result["unmatched_are_patient"])
         self.assertEqual(result["segments"][0]["start"], 0.2)
         self.assertEqual(result["duration"], 2.4)
+        self.assertEqual(result["transcript"], transcript)
 
     def test_pipeline_hook_updates_job_stage_and_monotonic_progress(self):
         job_id = "test-progress-job"

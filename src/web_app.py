@@ -13,6 +13,7 @@ from src.diarization import (
     DIARIZATION_MODEL,
     diarize_with_pipeline,
     load_diarization_pipeline,
+    transcribe_with_speakers,
 )
 from src.speaker_embedding import extract_speaker_embeddings
 from src.speaker_identification import (
@@ -56,6 +57,7 @@ def serialize_analysis(
     diarization_output,
     profile_path: Path,
     threshold: float,
+    transcript: list[dict] | None = None,
 ) -> dict:
     profile = load_profile(profile_path)
     speaker_embeddings = extract_speaker_embeddings(diarization_output)
@@ -83,6 +85,7 @@ def serialize_analysis(
             for match in matches
         ],
         "segments": segments,
+        "transcript": transcript or [],
         "duration": max((segment["end"] for segment in segments), default=0.0),
         "multiple_matches": sum(match.matched for match in matches) > 1,
         "unmatched_are_patient": False,
@@ -192,7 +195,23 @@ def run_job(
                     "message": "Clinician voice profile saved locally.",
                 }
             else:
-                result = serialize_analysis(output, profile_path, threshold)
+                turns = [
+                    (turn.start, turn.end, speaker)
+                    for turn, speaker in output.speaker_diarization
+                ]
+                update_job(
+                    job_id,
+                    progress=97,
+                    phase="Transcribing speech and aligning speaker labels",
+                )
+                with _inference_lock:
+                    transcript = transcribe_with_speakers(audio_path, turns)
+                result = serialize_analysis(
+                    output,
+                    profile_path,
+                    threshold,
+                    transcript,
+                )
 
         update_job(
             job_id,

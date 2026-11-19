@@ -78,6 +78,7 @@ scikit-learn==1.9.1
 scipy==1.18.1
 setuptools==84.2.1
 six==1.17.0
+soundfile==0.13.1
 sortedcontainers==2.4.0
 SQLAlchemy==2.1.6
 sympy==1.14.0

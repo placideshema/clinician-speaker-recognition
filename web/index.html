@@ -114,6 +114,14 @@
       .axis span { position: absolute; transform: translateX(-50%); }
       .axis span:first-child { transform: none; }
       .axis span:last-child { transform: translateX(-100%); }
+      .transcript { margin-top: 25px; }
+      .transcript-list { display: grid; max-height: 430px; gap: 7px; overflow-y: auto; }
+      .transcript-line { display: grid; grid-template-columns: 64px minmax(120px, 175px) minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: #fcfdfc; font: inherit; text-align: left; cursor: pointer; }
+      .transcript-line:hover, .transcript-line.active { border-color: #9bc9ad; background: #f0f8f3; }
+      .transcript-line:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+      .transcript-time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+      .transcript-speaker { color: #46564d; font-size: 11px; font-weight: 750; }
+      .transcript-text { font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
       .empty { padding: 26px 12px; border: 1px dashed #ccd9d1; border-radius: 12px; color: var(--muted); font-size: 12px; text-align: center; }
       footer { margin-top: 27px; color: #75827b; font-size: 11px; line-height: 1.6; text-align: center; }
       @media (max-width: 720px) {
@@ -124,6 +132,7 @@
         .track-label { width: 76px; font-size: 9px; }
         .track-area { left: 88px; }
         .axis { margin-left: 88px; }
+        .transcript-line { grid-template-columns: 50px minmax(80px, 110px) minmax(0, 1fr); gap: 8px; padding: 10px 8px; }
       }
     </style>
   </head>
@@ -220,6 +229,13 @@
             <span id="active-speakers">No active speaker</span>
           </div>
           <div id="timeline"><div class="empty">Run an analysis to see speaker turns.</div></div>
+        </div>
+        <div class="transcript" id="transcript-wrap">
+          <div class="timeline-title"><h4>Transcript · Speaker labels</h4><span id="transcript-count"></span></div>
+          <p class="timeline-help">Automatically transcribed; words may be inaccurate. Click a line to seek to its start.</p>
+          <div class="transcript-list" id="transcript-list">
+            <div class="empty">Run an analysis to see the transcript.</div>
+          </div>
         </div>
       </section>
 
@@ -365,6 +381,7 @@
           if (
             !Array.isArray(payload.speakers) ||
             !Array.isArray(payload.segments) ||
+            !Array.isArray(payload.transcript) ||
             !Number.isFinite(payload.threshold)
           ) {
             throw new Error("The server returned an incomplete analysis result.");
@@ -378,7 +395,7 @@
           $("#audio-wrap").hidden = false;
           renderResults();
           resultSection.classList.add("visible");
-          setStatus(status, "Analysis complete. Review scores and speaker turns below.");
+          setStatus(status, "Analysis complete. Review the scores, turns, and transcript below.");
           resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (error) {
           console.error("Could not display analysis results:", error);
@@ -423,6 +440,45 @@
           grid.append(card);
         }
         renderTimeline();
+        renderTranscript();
+      }
+
+      function renderTranscript() {
+        const target = $("#transcript-list");
+        const entries = analysis.transcript;
+        const speakerMap = new Map(analysis.speakers.map((speaker) => [speaker.label, speaker]));
+        target.replaceChildren();
+        $("#transcript-count").textContent = `${entries.length} segment(s)`;
+        if (!entries.length) {
+          target.innerHTML = '<div class="empty">No speech was transcribed.</div>';
+          return;
+        }
+
+        for (const entry of entries) {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "transcript-line";
+          row.dataset.start = String(entry.start);
+          row.dataset.end = String(entry.end);
+          row.setAttribute("aria-label", `Seek to ${entry.start.toFixed(2)} seconds, ${entry.speaker}`);
+          row.addEventListener("click", () => seekTo(entry.start));
+
+          const time = document.createElement("span");
+          time.className = "transcript-time";
+          time.textContent = `${entry.start.toFixed(2)}s`;
+
+          const speaker = document.createElement("span");
+          speaker.className = "transcript-speaker";
+          const match = speakerMap.get(entry.speaker);
+          speaker.textContent = `${entry.speaker} · ${match?.matched ? "clinician" : "unknown"}`;
+
+          const text = document.createElement("span");
+          text.className = "transcript-text";
+          text.textContent = entry.text.trim();
+
+          row.append(time, speaker, text);
+          target.append(row);
+        }
       }
 
       function renderTimeline() {
@@ -522,6 +578,7 @@
 
       function updatePlayhead() {
         if (!analysis) return;
+        updateTranscriptPlayhead();
         const stack = $(".track-stack");
         if (!stack) return;
         const area = stack.querySelector(".track-area");
@@ -550,6 +607,17 @@
                 Number(element.dataset.start) === segment.start &&
                 Number(element.dataset.end) === segment.end
             )
+          );
+        });
+      }
+
+      function updateTranscriptPlayhead() {
+        const currentTime = audioPlayer.currentTime || 0;
+        document.querySelectorAll(".transcript-line").forEach((line) => {
+          line.classList.toggle(
+            "active",
+            Number(line.dataset.start) <= currentTime &&
+              currentTime < Number(line.dataset.end)
           );
         });
       }
