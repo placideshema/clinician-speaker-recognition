@@ -23,6 +23,22 @@ def load_whisper_model(model_size: str = "base") -> WhisperModel:
     )
 
 
+def resample_to_16khz(audio: np.ndarray, sample_rate: int) -> np.ndarray:
+    """Resample mono float32 audio to 16 kHz, the rate Whisper expects."""
+    audio = np.asarray(audio, dtype=np.float32)
+    if audio.size == 0:
+        raise ValueError("The audio is empty.")
+    if sample_rate == 16000:
+        return np.ascontiguousarray(audio, dtype=np.float32)
+    divisor = gcd(sample_rate, 16000)
+    resampled = resample_poly(
+        audio,
+        16000 // divisor,
+        sample_rate // divisor,
+    )
+    return np.ascontiguousarray(resampled, dtype=np.float32)
+
+
 def load_audio(audio_path: str | Path) -> np.ndarray:
     audio, sample_rate = sf.read(
         str(audio_path),
@@ -32,16 +48,7 @@ def load_audio(audio_path: str | Path) -> np.ndarray:
     audio = audio.mean(axis=1)
     if audio.size == 0:
         raise ValueError("The audio file is empty.")
-
-    if sample_rate != 16000:
-        divisor = gcd(sample_rate, 16000)
-        audio = resample_poly(
-            audio,
-            16000 // divisor,
-            sample_rate // divisor,
-        )
-
-    return np.ascontiguousarray(audio, dtype=np.float32)
+    return resample_to_16khz(audio, sample_rate)
 
 
 def align_words(segments, turns: Sequence[tuple[float, float, str]]) -> list[dict]:
@@ -81,6 +88,28 @@ def align_words(segments, turns: Sequence[tuple[float, float, str]]) -> list[dic
     return rows
 
 
+def transcribe_array(
+    audio: np.ndarray,
+    turns: Sequence[tuple[float, float, str]],
+    sample_rate: int = 16000,
+    language: str = "en",
+    model_size: str = "base",
+) -> list[dict]:
+    """Transcribe already-loaded audio (e.g. a live recording).
+
+    ``audio`` is mono float32 samples at ``sample_rate``; it is resampled
+    to 16 kHz before transcription, exactly as file audio is.
+    """
+    audio_16k = resample_to_16khz(audio, sample_rate)
+    segments, _ = load_whisper_model(model_size).transcribe(
+        audio_16k,
+        language=language,
+        word_timestamps=True,
+        vad_filter=True,
+    )
+    return align_words(segments, turns)
+
+
 def transcribe_with_speakers(
     audio_path: str | Path,
     turns: Sequence[tuple[float, float, str]],
@@ -88,13 +117,13 @@ def transcribe_with_speakers(
     model_size: str = "base",
 ) -> list[dict]:
     audio = load_audio(audio_path)
-    segments, _ = load_whisper_model(model_size).transcribe(
+    return transcribe_array(
         audio,
+        turns,
+        sample_rate=16000,
         language=language,
-        word_timestamps=True,
-        vad_filter=True,
+        model_size=model_size,
     )
-    return align_words(segments, turns)
 
 
 def load_diarization_pipeline(token: str | None = None) -> Pipeline:

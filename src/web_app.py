@@ -23,9 +23,15 @@ from src.speaker_identification import (
     save_profile,
     validate_clinician_id,
 )
+from src.transcript_storage import (
+    DEFAULT_TRANSCRIPT_DIRECTORY,
+    save_transcript,
+    transcript_paths,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROFILE_DIRECTORY = PROJECT_ROOT / "models" / "clinician_profiles"
+TRANSCRIPT_DIRECTORY = DEFAULT_TRANSCRIPT_DIRECTORY
 WEB_DIRECTORY = PROJECT_ROOT / "web"
 MAX_UPLOAD_BYTES = 250 * 1024 * 1024
 ALLOWED_AUDIO_EXTENSIONS = {".aac", ".flac", ".m4a", ".mp3", ".ogg", ".wav"}
@@ -53,11 +59,20 @@ def get_profiles() -> list[dict[str, str]]:
     ]
 
 
+def _display_path(path: Path) -> str:
+    """Show a saved file as a project-relative path when possible."""
+    try:
+        return path.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return path.name
+
+
 def serialize_analysis(
     diarization_output,
     profile_path: Path,
     threshold: float,
     transcript: list[dict] | None = None,
+    source: str = "upload",
 ) -> dict:
     profile = load_profile(profile_path)
     speaker_embeddings = extract_speaker_embeddings(diarization_output)
@@ -75,6 +90,7 @@ def serialize_analysis(
     return {
         "clinician_id": profile.clinician_id,
         "threshold": threshold,
+        "source": source,
         "speakers": [
             {
                 "label": match.speaker_label,
@@ -162,9 +178,14 @@ def run_job(
     try:
         pipeline = get_pipeline()
         update_job(job_id, progress=6, phase="Starting audio analysis")
-        with tempfile.TemporaryDirectory(
-            prefix="speaker-enrollment-" if task == "enroll" else "speaker-analysis-"
-        ) as directory:
+        prefix = (
+            "speaker-enrollment-"
+            if task == "enroll"
+            else "speaker-live-"
+            if task == "live-analyze"
+            else "speaker-analysis-"
+        )
+        with tempfile.TemporaryDirectory(prefix=prefix) as directory:
             audio_path = Path(directory) / f"audio{suffix}"
             audio_path.write_bytes(audio_content)
             with _inference_lock:
@@ -202,7 +223,11 @@ def run_job(
                 update_job(
                     job_id,
                     progress=97,
-                    phase="Transcribing speech and aligning speaker labels",
+                    phase=(
+                        "Transcribing live recording and aligning speaker labels"
+                        if task == "live-analyze"
+                        else "Transcribing speech and aligning speaker labels"
+                    ),
                 )
                 with _inference_lock:
                     transcript = transcribe_with_speakers(audio_path, turns)
@@ -211,7 +236,32 @@ def run_job(
                     profile_path,
                     threshold,
                     transcript,
+                    source="live" if task == "live-analyze" else "upload",
                 )
+                # Save the transcript locally (JSON + text) so it survives
+                # closing the page. A failed save must not discard the
+                # analysis itself, so it is reported in the result.
+                result["session_id"] = job_id
+                try:
+                    saved = save_transcript(
+                        result,
+                        TRANSCRIPT_DIRECTORY,
+                        session_id=job_id,
+                        metadata={"diarization_model": DIARIZATION_MODEL},
+                    )
+                    result["saved_files"] = {
+                        "json": _display_path(saved["json"]),
+                        "text": _display_path(saved["text"]),
+                    }
+                    result["download"] = {
+                        "json": f"/api/transcripts/{job_id}.json",
+                        "text": f"/api/transcripts/{job_id}.txt",
+                    }
+                except Exception as save_error:
+                    logging.exception("Saving the transcript failed")
+                    result["saved_files"] = None
+                    result["download"] = None
+                    result["save_error"] = str(save_error) or "Could not save the transcript." 
 
         update_job(
             job_id,
@@ -349,6 +399,39 @@ class SpeakerRecognitionHandler(BaseHTTPRequestHandler):
                 self._send_json(404, {"error": "Job not found."})
                 return
             self._send_json(200, job)
+        elif path.startswith("/api/transcripts/"):
+            remainder = unquote(path.removeprefix("/api/transcripts/"))
+            if "/" in remainder or remainder.startswith("."):
+                self._send_json(404, {"error": "Transcript not found."})
+                return
+            if remainder.endswith(".json"):
+                suffix, content_type = ".json", "application/json; charset=utf-8"
+                key = "json"
+            elif remainder.endswith(".txt"):
+                suffix, content_type = ".txt", "text/plain; charset=utf-8"
+                key = "text"
+            else:
+                self._send_json(404, {"error": "Transcript not found."})
+                return
+            try:
+                file_path = transcript_paths(
+                    TRANSCRIPT_DIRECTORY, remainder[: -len(suffix)]
+                )[key]
+            except ValueError:
+                self._send_json(404, {"error": "Transcript not found."})
+                return
+            if not file_path.is_file():
+                self._send_json(404, {"error": "Transcript not found."})
+                return
+            self._send_bytes(
+                200,
+                file_path.read_bytes(),
+                content_type,
+                extra_headers={
+                    "Cache-Control": "no-store",
+                    "Content-Disposition": f'attachment; filename="{file_path.name}"',
+                },
+            )
         else:
             self._send_json(404, {"error": "Not found."})
 
@@ -357,7 +440,7 @@ class SpeakerRecognitionHandler(BaseHTTPRequestHandler):
             self._send_json(403, {"error": "This interface is restricted to localhost."})
             return
         route = urlparse(self.path).path
-        if route not in {"/api/enroll", "/api/analyze"}:
+        if route not in {"/api/enroll", "/api/analyze", "/api/live-analyze"}:
             self._send_json(404, {"error": "Not found."})
             return
 
@@ -365,6 +448,8 @@ class SpeakerRecognitionHandler(BaseHTTPRequestHandler):
             fields = self._read_form()
             if route == "/api/enroll":
                 job_id = self._queue_enrollment(fields)
+            elif route == "/api/live-analyze":
+                job_id = self._queue_live_analysis(fields)
             else:
                 job_id = self._queue_analysis(fields)
             self._send_json(202, {"job_id": job_id})
@@ -419,7 +504,16 @@ class SpeakerRecognitionHandler(BaseHTTPRequestHandler):
             audio_content=content,
         )
 
-    def _queue_analysis(self, fields) -> str:
+    def _queue_live_analysis(self, fields) -> str:
+        """Queue a browser-recorded live take through the same analysis.
+
+        The browser encodes the recording to WAV before upload, so the
+        server validates and processes it exactly like an uploaded file;
+        only the job task (and the result's ``source``) differ.
+        """
+        return self._queue_analysis(fields, task="live-analyze")
+
+    def _queue_analysis(self, fields, task: str = "analyze") -> str:
         profile_name = self._required_text(fields, "profile")
         profile_path = (PROFILE_DIRECTORY / profile_name).resolve()
         if profile_path.parent != PROFILE_DIRECTORY.resolve():
@@ -439,7 +533,7 @@ class SpeakerRecognitionHandler(BaseHTTPRequestHandler):
 
         suffix, content = self._required_audio(fields)
         return start_job(
-            "analyze",
+            task,
             suffix=suffix,
             audio_content=content,
             profile_path=profile_path,
@@ -492,6 +586,7 @@ def main() -> None:
     server = ThreadingHTTPServer((args.host, args.port), SpeakerRecognitionHandler)
     print(f"Local speaker recognition UI: http://{args.host}:{args.port}")
     print("Audio is processed locally and temporary uploads are removed afterward.")
+    print("Transcripts are saved locally as JSON and text in transcripts/.") 
     try:
         server.serve_forever()
     except KeyboardInterrupt:
