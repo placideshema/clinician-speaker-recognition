@@ -1,15 +1,17 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
+from src.model_ids import TITANET_MODEL
 from src.speaker_identification import create_profile, save_profile
 from src.web_app import (
     _jobs,
     _jobs_lock,
     parse_multipart,
-    pipeline_progress,
+    run_job,
     serialize_analysis,
     validate_upload,
 )
@@ -70,7 +72,7 @@ class WebAppTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             profile_path = Path(directory) / "clinician.npz"
             save_profile(
-                create_profile("clinician_001", [np.array([1.0, 0.0])]),
+                create_profile("clinician_001", [np.array([1.0, 0.0])], model_id=TITANET_MODEL),
                 profile_path,
             )
             transcript = [
@@ -82,7 +84,8 @@ class WebAppTests(unittest.TestCase):
                 }
             ]
             result = serialize_analysis(
-                FakeDiarization(),
+                [(0.2, 1.5, "SPEAKER_00"), (1.6, 2.4, "SPEAKER_01")],
+                {"SPEAKER_00": np.array([1.0, 0.0])},
                 profile_path,
                 0.75,
                 transcript,
@@ -91,28 +94,24 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual(result["clinician_id"], "clinician_001")
         self.assertEqual(result["speakers"][0]["role"], "Clinician match")
         self.assertEqual(result["speakers"][1]["role"], "Unknown")
+        self.assertIsNone(result["speakers"][1]["similarity"])
         self.assertFalse(result["unmatched_are_patient"])
         self.assertEqual(result["segments"][0]["start"], 0.2)
         self.assertEqual(result["duration"], 2.4)
         self.assertEqual(result["transcript"], transcript)
 
-    def test_pipeline_hook_updates_job_stage_and_monotonic_progress(self):
-        job_id = "test-progress-job"
+    def test_enrollment_rejects_multiple_detected_speakers(self):
+        job_id = "test-enrollment-job"
         with _jobs_lock:
             _jobs[job_id] = {"progress": 0}
         try:
-            hook = pipeline_progress(job_id)
-            hook("segmentation", None, completed=5, total=10)
-            self.assertEqual(_jobs[job_id]["progress"], 36)
-            self.assertEqual(
-                _jobs[job_id]["phase"],
-                "Detecting speech and speaker turns",
-            )
-
-            hook("embeddings", None, completed=1, total=4)
-            self.assertEqual(_jobs[job_id]["progress"], 75)
-            hook("segmentation", None, completed=1, total=10)
-            self.assertEqual(_jobs[job_id]["progress"], 75)
+            with patch("src.web_app.decode_audio", return_value=np.zeros(16000)), \
+                 patch("src.web_app.diarize", return_value=[(0, 1, "a"), (1, 2, "b")]), \
+                 patch("src.web_app.speaker_embeddings") as embedding:
+                run_job(job_id, "enroll", ".wav", b"audio", clinician_id="clinician_001")
+            embedding.assert_not_called()
+            self.assertEqual(_jobs[job_id]["status"], "failed")
+            self.assertIn("one detected speaker", _jobs[job_id]["error"])
         finally:
             with _jobs_lock:
                 _jobs.pop(job_id, None)

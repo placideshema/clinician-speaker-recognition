@@ -37,6 +37,7 @@ clinician-speaker-recognition/
   - `speaker_identification.py` — Compares speaker embeddings against enrolled clinicians and identifies the most likely clinician.
   - `pipeline.py` — Connects the complete workflow together.
   - `web_app.py` — Serves the local visualization interface and processing API.
+  - `nemo_pipeline.py` — Runs the web app's Sortformer, Parakeet, and TitaNet models.
 
 - **`scripts/`** — Utility scripts for preparing and running the system.
   - `enroll_clinician.py` — Adds a known clinician's voice samples to the system so their voice can later be recognized.
@@ -105,26 +106,40 @@ sole basis for clinical decisions.
 
 ## Local visual interface
 
-With the virtual environment active and `HF_TOKEN` available in the terminal,
-start the interface from the project directory:
+The web app uses NVIDIA NeMo Sortformer (up to four automatically detected
+speakers), Parakeet for transcription, and TitaNet for clinician matching.
+It runs on CPU. The TitaNet cutoff is experimental and has not been validated
+for clinical use. A speaker without enough non-overlapping speech is shown as
+unknown with no similarity score.
+
+The existing pyannote-based command-line tools above use a separate environment.
+For the web app, use Python 3.12 and FFmpeg, and install NeMo in a separate
+virtual environment:
 
 ```bash
-export DYLD_LIBRARY_PATH="/opt/homebrew/opt/expat/lib:/opt/homebrew/opt/ffmpeg/lib"
-python -m src.web_app
+python3.12 -m venv .venv-nemo
+.venv-nemo/bin/python -m pip install -r requirements-nemo.txt
+export HF_HOME="$PWD/.model_cache/hf_home"
+export HF_HUB_DISABLE_TELEMETRY=1
+export WANDB_MODE=disabled
+PYTHONPATH="$PWD/scripts/nemo_bootstrap:$PWD" .venv-nemo/bin/python -m src.web_app
 ```
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The interface lets you
-enroll a clinician-only recording, choose a saved local profile, and analyze a
+enroll a clinician-only recording, choose a saved local TitaNet profile, and analyze a
 conversation. Results include per-speaker similarity scores, a speaker-turn
 timeline, and a timestamped transcript grouped by speaker. Click a transcript
 line to seek the original audio. Transcription is automatic and may contain
-errors. Enrollment and analysis run as background jobs;
-the interface displays stage and progress updates while the page remains
-responsive. The percentage is based on pyannote's segmentation and embedding
-batch callbacks, with the remaining percentage reserved for final diarization
-steps; model loading is shown as an initial indeterminate phase. Uploads are
-sent only to this computer's localhost server, held temporarily while
-processing, and removed afterward.
-The profile remains in the git-ignored `models/clinician_profiles/` directory.
+errors. Enrollment and analysis run as background jobs; progress indicates
+the current stage rather than exact completion percentage. Model checkpoints
+download on first use; set `HF_HUB_OFFLINE=1` after downloading them to prevent
+network access. Audio stays local and temporary uploads are removed afterward.
+The new profiles are stored in `models/titanet_clinician_profiles/`. Existing
+pyannote profiles in `models/clinician_profiles/` are not compatible; re-enroll
+the clinician rather than overwriting or reusing them. Both directories and
+saved transcripts are git-ignored. Enrollment requires exactly one detected
+speaker with at least one second of non-overlapping speech; shorter detections
+are excluded. This heuristic does not guarantee that the recording contains
+only one person, so verify the enrollment recording independently.
 Stop the server with Ctrl+C. Do not expose this research interface to a
 network or use its matches as clinical decisions.

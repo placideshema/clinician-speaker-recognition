@@ -6,7 +6,7 @@ from typing import Sequence
 import numpy as np
 from numpy.typing import NDArray
 
-from src.diarization import DIARIZATION_MODEL
+from src.model_ids import DIARIZATION_MODEL
 from src.speaker_embedding import normalize_embedding
 
 PROFILE_SCHEMA_VERSION = 1
@@ -71,7 +71,9 @@ def save_profile(profile: SpeakerProfile, path: Path) -> None:
     )
 
 
-def load_profile(path: Path) -> SpeakerProfile:
+def load_profile(
+    path: Path, expected_model_id: str = DIARIZATION_MODEL
+) -> SpeakerProfile:
     path = path.expanduser().resolve()
     if not path.is_file():
         raise FileNotFoundError(f"Clinician profile does not exist: {path}")
@@ -91,9 +93,10 @@ def load_profile(path: Path) -> SpeakerProfile:
         )
 
     validate_clinician_id(profile.clinician_id)
-    if profile.model_id != DIARIZATION_MODEL:
+    if profile.model_id != expected_model_id:
         raise ValueError(
-            f"Profile uses {profile.model_id!r}; expected {DIARIZATION_MODEL!r}."
+            f"Profile uses {profile.model_id!r}; expected {expected_model_id!r}. "
+            "Enroll a new clinician profile for this model."
         )
     return profile
 

@@ -9,3 +9,7 @@ __pycache__/
 .DS_Store
 data/
 models/
+transcriptsffmpeg -i "input.mp4" -vn -ac 1 -ar 16000 -c:a pcm_s16le "output.wav"ffmpeg -i "input.mp4" -vn -ac 1 -ar 16000 -c:a pcm_s16le "output.wav"/
+/transcripts/
+/.venv-nemo/
+/.model_cache/

@@ -151,7 +151,7 @@
 
       <section class="intro">
         <h2>See who’s speaking.</h2>
-        <p>Enroll a clinician voice, then compare it with diarized speakers in a conversation. Review the similarity scores and turn timeline side by side.</p>
+        <p>Enroll a clinician voice, then compare it with diarized speakers in a conversation. Sortformer detects up to four speakers; Parakeet transcribes locally.</p>
       </section>
 
       <section class="steps" aria-label="Voice processing steps">
@@ -164,7 +164,7 @@
           <input id="clinician-id" name="clinician_id" type="text" placeholder="clinician_001" pattern="[A-Za-z0-9][A-Za-z0-9_.-]*" required>
           <label for="enroll-audio">Clinician-only audio</label>
           <input id="enroll-audio" name="audio" type="file" accept="audio/*,.wav,.m4a,.flac,.ogg,.aac" required>
-          <p class="hint">Use a clear sample with no patient or background voices. Audio is temporarily processed on this computer.</p>
+          <p class="hint">Use a clear sample with no patient or background voices. Enrollment ignores detected speakers with under one second of non-overlapping speech; it cannot guarantee the sample is single-speaker. New TitaNet profiles are required.</p>
           <button class="primary" type="submit">Create voice profile <span aria-hidden="true">→</span></button>
           <div class="job-progress" id="enroll-progress" hidden>
             <div class="job-progress-label"><span>Preparing</span><strong>0%</strong></div>
@@ -186,10 +186,6 @@
           <input id="conversation-audio" name="audio" type="file" accept="audio/*,.wav,.m4a,.flac,.ogg,.aac" required>
           <div class="row">
             <div>
-              <label for="num-speakers">Expected speakers</label>
-              <input id="num-speakers" name="num_speakers" type="number" min="1" max="20" value="2" required>
-            </div>
-            <div>
               <label for="threshold">Match cutoff</label>
               <div class="range-row">
                 <input id="threshold" name="threshold" type="range" min="0.50" max="0.95" step="0.01" value="0.75">
@@ -197,7 +193,7 @@
               </div>
             </div>
           </div>
-          <p class="hint">The cutoff is experimental, not a probability or clinically validated setting.</p>
+          <p class="hint">Sortformer estimates up to four speakers. The TitaNet cutoff is experimental, not a probability or clinically validated setting.</p>
           <button class="primary" type="submit">Analyze speakers <span aria-hidden="true">→</span></button>
           <div class="job-progress" id="analyze-progress" hidden>
             <div class="job-progress-label"><span>Preparing</span><strong>0%</strong></div>
@@ -427,14 +423,18 @@
           top.append(name, badge);
           const score = document.createElement("div");
           score.className = "score";
-          score.textContent = speaker.similarity.toFixed(3);
+          score.textContent = speaker.similarity === null ? "Unavailable" : speaker.similarity.toFixed(3);
           const caption = document.createElement("div");
           caption.className = "score-caption";
-          caption.textContent = "Cosine similarity · not a probability";
+          caption.textContent = speaker.similarity === null
+            ? "Not enough non-overlapping speech to compare"
+            : "Cosine similarity · not a probability";
           const meter = document.createElement("div");
           meter.className = "meter";
           const fill = document.createElement("span");
-          fill.style.width = `${Math.max(0, Math.min(100, (speaker.similarity + 1) * 50))}%`;
+          fill.style.width = speaker.similarity === null
+            ? "0%"
+            : `${Math.max(0, Math.min(100, (speaker.similarity + 1) * 50))}%`;
           meter.append(fill);
           card.append(top, score, caption, meter);
           grid.append(card);
