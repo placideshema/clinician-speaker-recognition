@@ -14,6 +14,8 @@ from src.diarization import (
     diarize_with_pipeline,
     load_audio,
     load_diarization_pipeline,
+    resample_to_16khz,
+    transcribe_array,
 )
 
 
@@ -115,6 +117,50 @@ class DiarizationTests(unittest.TestCase):
         self.assertEqual(
             pipeline.call,
             (str(audio_path), {"num_speakers": 3, "hook": hook}),
+        )
+
+    def test_resample_to_16khz_rejects_empty_audio(self):
+        with self.assertRaisesRegex(ValueError, "empty"):
+            resample_to_16khz(np.array([], dtype=np.float32), 48000)
+
+    def test_transcribe_array_resamples_live_audio_and_groups_words(self):
+        words = [
+            SimpleNamespace(start=0.1, end=0.3, word=" Hello"),
+            SimpleNamespace(start=0.4, end=0.6, word=" there."),
+        ]
+        segments = [SimpleNamespace(words=words)]
+
+        class FakeWhisper:
+            def __init__(self):
+                self.audio = None
+
+            def transcribe(self, audio, **_kwargs):
+                self.audio = audio
+                return segments, None
+
+        fake = FakeWhisper()
+        with patch(
+            "src.diarization.load_whisper_model", return_value=fake
+        ):
+            rows = transcribe_array(
+                np.zeros(32000, dtype=np.float32),
+                [(0.0, 1.0, "SPEAKER_00")],
+                sample_rate=32000,
+                model_size="base",
+            )
+
+        # One second at 32 kHz becomes one second at 16 kHz for Whisper.
+        self.assertEqual(fake.audio.shape, (16000,))
+        self.assertEqual(
+            rows,
+            [
+                {
+                    "start": 0.1,
+                    "end": 0.6,
+                    "speaker": "SPEAKER_00",
+                    "text": " Hello there.",
+                }
+            ],
         )
 
     def test_rejects_missing_audio(self):

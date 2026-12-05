@@ -9,3 +9,5 @@ __pycache__/
 .DS_Store
 data/
 models/
+transcripts/
+.venv-parakeet/

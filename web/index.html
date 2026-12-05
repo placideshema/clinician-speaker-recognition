@@ -75,6 +75,15 @@
       @keyframes progress-pulse { 50% { opacity: .5; } }
       .status { min-height: 20px; margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
       .status.error { color: #a43e32; }
+      .live-section { margin-top: 18px; }
+      .live-controls { display: flex; flex-wrap: wrap; gap: 12px; }
+      .live-controls .primary { width: auto; flex: 1 1 200px; }
+      .live-controls .primary.stop { background: #a43e32; }
+      .live-controls .primary.stop:hover { background: #8c342b; }
+      .live-status-row { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0 7px; color: #53635a; font-size: 12px; }
+      .live-timer { color: var(--green-dark); font-variant-numeric: tabular-nums; }
+      .level-meter { height: 10px; overflow: hidden; border-radius: 999px; background: #e9efeb; }
+      .level-meter span { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #176b52, #63ad87); transition: width .08s linear; }
       .notice { margin: 18px 0 26px; padding: 14px 16px; border: 1px solid #eadfca; border-radius: 12px; color: #715729; background: #fffaf0; font-size: 12px; line-height: 1.6; }
       .results { display: none; margin-top: 22px; padding: 24px; }
       .results.visible { display: block; }
@@ -92,6 +101,9 @@
       .meter span { display: block; height: 100%; border-radius: inherit; background: #79b99a; }
       .audio-wrap { margin-top: 25px; }
       .audio-wrap h4 { margin: 0 0 10px; font-size: 13px; }
+      .saved-note { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+      .saved-note a { color: var(--green-dark); font-weight: 700; }
+      .saved-note .saved-error { color: var(--amber); font-weight: 700; }
       audio { display: block; width: 100%; height: 42px; }
       .timeline { margin-top: 23px; }
       .timeline-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
@@ -151,7 +163,7 @@
 
       <section class="intro">
         <h2>See who’s speaking.</h2>
-        <p>Enroll a clinician voice, then compare it with diarized speakers in a conversation. Review the similarity scores and turn timeline side by side.</p>
+        <p>Enroll a clinician voice, then compare it with diarized speakers in a conversation — or speak live into the microphone. Review the similarity scores, turn timeline, and transcript side by side.</p>
       </section>
 
       <section class="steps" aria-label="Voice processing steps">
@@ -207,8 +219,49 @@
         </form>
       </section>
 
+      <section class="card form-card live-section" aria-label="Speak live">
+        <div class="card-heading">
+          <span class="step-no">03</span>
+          <div><h3>Speak live</h3><p>Record with this computer’s microphone, then run the same diarization and transcription — no audio file needed.</p></div>
+        </div>
+        <form id="live-form">
+          <label for="live-profile">Clinician profile</label>
+          <select id="live-profile" name="profile" required>
+            <option value="">Loading profiles…</option>
+          </select>
+          <div class="row">
+            <div>
+              <label for="live-num-speakers">Expected speakers</label>
+              <input id="live-num-speakers" name="num_speakers" type="number" min="1" max="20" value="2" required>
+            </div>
+            <div>
+              <label for="live-threshold">Match cutoff</label>
+              <div class="range-row">
+                <input id="live-threshold" name="threshold" type="range" min="0.50" max="0.95" step="0.01" value="0.75">
+                <output id="live-threshold-value" for="live-threshold">0.75</output>
+              </div>
+            </div>
+          </div>
+          <p class="hint">The browser will ask for microphone permission. Speech is encoded to WAV in the browser before upload, so the server runs the same pipeline as a file upload. Recording stops automatically after 5 minutes.</p>
+          <div class="live-controls">
+            <button class="primary" id="live-start" type="button">Start recording</button>
+            <button class="primary stop" id="live-stop" type="button" disabled>Stop &amp; analyze</button>
+          </div>
+          <div class="live-status-row">
+            <span>Recording: <strong class="live-timer" id="live-timer">0:00</strong></span>
+            <span id="live-level-label">Microphone level</span>
+          </div>
+          <div class="level-meter" aria-hidden="true"><span id="live-level"></span></div>
+          <div class="job-progress" id="live-progress" hidden>
+            <div class="job-progress-label"><span>Preparing</span><strong>0%</strong></div>
+            <progress max="100" value="0" aria-label="Live recording progress"></progress>
+          </div>
+          <p class="status" id="live-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
       <aside class="notice">
-        <strong>Research prototype.</strong> Voice profiles are sensitive biometric data. This app listens only on localhost, processes audio on this computer, and removes temporary uploads after each request. Similarity matches are experimental; unknown speakers are not automatically labeled as patients.
+        <strong>Research prototype.</strong> Voice profiles are sensitive biometric data. This app listens only on localhost, processes audio on this computer, and removes temporary uploads after each request. Completed transcripts are saved locally in <code>transcripts/</code> as JSON and text (no audio is saved there). Similarity matches are experimental; unknown speakers are not automatically labeled as patients.
       </aside>
 
       <section class="card results" id="results" aria-live="polite">
@@ -216,6 +269,7 @@
           <div><h3>Speaker analysis</h3><p id="results-subtitle"></p></div>
           <span class="badge">Experimental</span>
         </div>
+        <p class="saved-note" id="saved-note" hidden></p>
         <div class="score-grid" id="score-grid"></div>
         <div class="audio-wrap" id="audio-wrap" hidden>
           <h4>Conversation playback</h4>
@@ -244,8 +298,11 @@
     <script>
       const $ = (selector) => document.querySelector(selector);
       const profileSelect = $("#profile");
+      const liveProfileSelect = $("#live-profile");
       const threshold = $("#threshold");
       const thresholdValue = $("#threshold-value");
+      const liveThreshold = $("#live-threshold");
+      const liveThresholdValue = $("#live-threshold-value");
       const resultSection = $("#results");
       const audioInput = $("#conversation-audio");
       const audioPlayer = $("#audio-player");
@@ -258,14 +315,23 @@
         thresholdValue.value = Number(threshold.value).toFixed(2);
       });
 
+      liveThreshold.addEventListener("input", () => {
+        liveThresholdValue.value = Number(liveThreshold.value).toFixed(2);
+      });
+
       async function refreshProfiles(selectedId = "") {
         const response = await fetch("/api/profiles");
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Could not load profiles.");
         profileSelect.replaceChildren(new Option("Choose a clinician profile…", ""));
+        liveProfileSelect.replaceChildren(new Option("Choose a clinician profile…", ""));
         for (const profile of payload.profiles) {
           profileSelect.add(new Option(profile.id, profile.filename));
-          if (profile.id === selectedId) profileSelect.value = profile.filename;
+          liveProfileSelect.add(new Option(profile.id, profile.filename));
+          if (profile.id === selectedId) {
+            profileSelect.value = profile.filename;
+            liveProfileSelect.value = profile.filename;
+          }
         }
       }
 
@@ -411,6 +477,27 @@
         if (!analysis) return;
         $("#results-subtitle").textContent =
           `Profile ${analysis.clinician_id} · ${analysis.speakers.length} diarized speaker(s) · cutoff ${analysis.threshold.toFixed(2)}`;
+        const savedNote = $("#saved-note");
+        savedNote.replaceChildren();
+        if (analysis.download && analysis.saved_files) {
+          savedNote.hidden = false;
+          savedNote.append("Transcript saved locally: ");
+          const jsonLink = document.createElement("a");
+          jsonLink.href = analysis.download.json;
+          jsonLink.textContent = analysis.saved_files.json;
+          const txtLink = document.createElement("a");
+          txtLink.href = analysis.download.text;
+          txtLink.textContent = analysis.saved_files.text;
+          savedNote.append(jsonLink, " · ", txtLink, ".");
+        } else if (analysis.save_error) {
+          savedNote.hidden = false;
+          const warning = document.createElement("span");
+          warning.className = "saved-error";
+          warning.textContent = `Transcript could not be saved locally: ${analysis.save_error}`;
+          savedNote.append(warning);
+        } else {
+          savedNote.hidden = true;
+        }
         const grid = $("#score-grid");
         grid.replaceChildren();
         for (const speaker of analysis.speakers) {
@@ -631,8 +718,273 @@
         if (audioUrl) URL.revokeObjectURL(audioUrl);
       });
 
+      // ---- Live recording: speak, encode to WAV in the browser, analyze ----
+      const MAX_LIVE_SECONDS = 300;
+      const liveStartButton = $("#live-start");
+      const liveStopButton = $("#live-stop");
+      const liveStatus = $("#live-status");
+      const liveProgress = $("#live-progress");
+      const liveTimer = $("#live-timer");
+      const liveLevel = $("#live-level");
+      let liveStream = null;
+      let liveRecorder = null;
+      let liveChunks = [];
+      let liveAudioContext = null;
+      let liveAnalyser = null;
+      let liveLevelFrame = null;
+      let liveTimerInterval = null;
+      let liveStartedAt = 0;
+
+      function formatLiveTime(seconds) {
+        const safeSeconds = Math.max(0, Math.floor(seconds || 0));
+        const minutes = Math.floor(safeSeconds / 60);
+        return `${minutes}:${String(safeSeconds % 60).padStart(2, "0")}`;
+      }
+
+      function setLiveLevel(percent) {
+        liveLevel.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+      }
+
+      function updateLiveLevel() {
+        if (!liveAnalyser) return;
+        const data = new Uint8Array(liveAnalyser.fftSize);
+        liveAnalyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let index = 0; index < data.length; index += 1) {
+          const value = (data[index] - 128) / 128;
+          sum += value * value;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        setLiveLevel(Math.round(rms * 300));
+        liveLevelFrame = window.requestAnimationFrame(updateLiveLevel);
+      }
+
+      function resampleTo16k(samples, sampleRate) {
+        if (sampleRate === 16000) return samples;
+        const ratio = sampleRate / 16000;
+        const length = Math.floor(samples.length / ratio);
+        const output = new Float32Array(length);
+        for (let index = 0; index < length; index += 1) {
+          const position = index * ratio;
+          const lower = Math.floor(position);
+          const fraction = position - lower;
+          const first = samples[lower] || 0;
+          const second = samples[Math.min(lower + 1, samples.length - 1)] || 0;
+          output[index] = first + (second - first) * fraction;
+        }
+        return output;
+      }
+
+      function encodeWav(samples, sampleRate) {
+        const pcm = resampleTo16k(samples, sampleRate);
+        const buffer = new ArrayBuffer(44 + pcm.length * 2);
+        const view = new DataView(buffer);
+        const writeString = (offset, text) => {
+          for (let index = 0; index < text.length; index += 1) {
+            view.setUint8(offset + index, text.charCodeAt(index));
+          }
+        };
+        writeString(0, "RIFF");
+        view.setUint32(4, 36 + pcm.length * 2, true);
+        writeString(8, "WAVE");
+        writeString(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, 16000, true);
+        view.setUint32(28, 16000 * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeString(36, "data");
+        view.setUint32(40, pcm.length * 2, true);
+        let offset = 44;
+        for (let index = 0; index < pcm.length; index += 1) {
+          const clamped = Math.max(-1, Math.min(1, pcm[index]));
+          view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+          offset += 2;
+        }
+        return new Blob([buffer], { type: "audio/wav" });
+      }
+
+      async function submitLiveRecording(wavBlob) {
+        liveProgress.hidden = false;
+        updateJobProgress(liveProgress, {
+          progress: 0,
+          phase: "Uploading live recording",
+          status: "queued",
+        });
+        setStatus(liveStatus, "Live recording stays on this computer while it is processed.");
+        try {
+          const formData = new FormData();
+          formData.append("profile", liveProfileSelect.value);
+          formData.append("num_speakers", $("#live-num-speakers").value);
+          formData.append("threshold", liveThreshold.value);
+          formData.append("audio", wavBlob, "live-recording.wav");
+          const response = await fetch("/api/live-analyze", { method: "POST", body: formData });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "Could not start live analysis.");
+          let job = payload;
+          while (true) {
+            await wait(750);
+            const statusResponse = await fetch(`/api/jobs/${encodeURIComponent(payload.job_id)}`);
+            const statusPayload = await statusResponse.json();
+            if (!statusResponse.ok) {
+              throw new Error(statusPayload.error || "Could not read processing status.");
+            }
+            job = statusPayload;
+            updateJobProgress(liveProgress, job);
+            if (job.status === "completed") break;
+            if (job.status === "failed") throw new Error(job.error || "Processing failed.");
+          }
+          const result = job.result;
+          if (
+            !Array.isArray(result.speakers) ||
+            !Array.isArray(result.segments) ||
+            !Array.isArray(result.transcript) ||
+            !Number.isFinite(result.threshold)
+          ) {
+            throw new Error("The server returned an incomplete analysis result.");
+          }
+          analysis = result;
+          if (audioUrl) URL.revokeObjectURL(audioUrl);
+          audioUrl = URL.createObjectURL(wavBlob);
+          audioPlayer.src = audioUrl;
+          $("#audio-wrap").hidden = false;
+          renderResults();
+          resultSection.classList.add("visible");
+          setStatus(liveStatus, "Live analysis complete. Review the scores, turns, and transcript below.");
+          resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+          setStatus(liveStatus, error.message || "The live recording request failed.", true);
+          liveProgress.classList.remove("loading");
+        }
+      }
+
+      async function finishLiveRecording() {
+        if (liveTimerInterval) {
+          window.clearInterval(liveTimerInterval);
+          liveTimerInterval = null;
+        }
+        if (liveLevelFrame) {
+          window.cancelAnimationFrame(liveLevelFrame);
+          liveLevelFrame = null;
+        }
+        liveAnalyser = null;
+        setLiveLevel(0);
+        const stream = liveStream;
+        liveStream = null;
+        if (stream) stream.getTracks().forEach((track) => track.stop());
+        if (liveAudioContext) {
+          try {
+            await liveAudioContext.close();
+          } catch (error) {
+            // Closing the analyser context is best-effort only.
+          }
+          liveAudioContext = null;
+        }
+        liveStartButton.disabled = true;
+        try {
+          const recorded = new Blob(liveChunks, { type: liveRecorder ? liveRecorder.mimeType || "audio/webm" : "audio/webm" });
+          if (!recorded.size) throw new Error("No audio was recorded. Try speaking closer to the microphone.");
+          const decodeContext = new AudioContext();
+          let decoded;
+          try {
+            decoded = await decodeContext.decodeAudioData(await recorded.arrayBuffer());
+          } finally {
+            await decodeContext.close();
+          }
+          if (!decoded || decoded.duration < 0.5) {
+            throw new Error("The recording was too short. Speak for at least a second, then stop.");
+          }
+          let samples;
+          if (decoded.numberOfChannels === 1) {
+            samples = decoded.getChannelData(0);
+          } else {
+            samples = new Float32Array(decoded.length);
+            for (let channel = 0; channel < decoded.numberOfChannels; channel += 1) {
+              const channelData = decoded.getChannelData(channel);
+              for (let index = 0; index < decoded.length; index += 1) {
+                samples[index] += channelData[index] / decoded.numberOfChannels;
+              }
+            }
+          }
+          const wavBlob = encodeWav(samples, decoded.sampleRate);
+          await submitLiveRecording(wavBlob);
+        } catch (error) {
+          setStatus(liveStatus, error.message || "The live recording could not be processed.", true);
+        } finally {
+          liveChunks = [];
+          liveTimer.textContent = "0:00";
+          liveStartButton.disabled = false;
+        }
+      }
+
+      async function startLiveRecording() {
+        if (!liveProfileSelect.value) {
+          setStatus(liveStatus, "Choose a clinician profile first.", true);
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus(liveStatus, "This browser does not support microphone recording.", true);
+          return;
+        }
+        if (typeof MediaRecorder === "undefined") {
+          setStatus(liveStatus, "This browser does not support microphone recording.", true);
+          return;
+        }
+        liveStartButton.disabled = true;
+        try {
+          liveStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (error) {
+          liveStartButton.disabled = false;
+          setStatus(
+            liveStatus,
+            error && error.name === "NotAllowedError"
+              ? "Microphone permission was denied. Allow microphone access and try again."
+              : "Could not access the microphone.",
+            true
+          );
+          return;
+        }
+        liveChunks = [];
+        liveAudioContext = new AudioContext();
+        const source = liveAudioContext.createMediaStreamSource(liveStream);
+        liveAnalyser = liveAudioContext.createAnalyser();
+        liveAnalyser.fftSize = 512;
+        source.connect(liveAnalyser);
+        liveRecorder = new MediaRecorder(liveStream);
+        liveRecorder.addEventListener("dataavailable", (event) => {
+          if (event.data && event.data.size) liveChunks.push(event.data);
+        });
+        liveRecorder.addEventListener("start", () => {
+          liveStopButton.disabled = false;
+          setStatus(liveStatus, "Recording… Speak now, then stop to analyze.");
+          liveStartedAt = Date.now();
+          liveTimerInterval = window.setInterval(() => {
+            const elapsed = Math.floor((Date.now() - liveStartedAt) / 1000);
+            liveTimer.textContent = formatLiveTime(elapsed);
+            if (elapsed >= MAX_LIVE_SECONDS) stopLiveRecording();
+          }, 250);
+          updateLiveLevel();
+        });
+        liveRecorder.addEventListener("stop", () => {
+          finishLiveRecording();
+        });
+        liveRecorder.start();
+      }
+
+      function stopLiveRecording() {
+        if (!liveRecorder || liveRecorder.state === "inactive") return;
+        liveStopButton.disabled = true;
+        liveRecorder.stop();
+      }
+
+      liveStartButton.addEventListener("click", startLiveRecording);
+      liveStopButton.addEventListener("click", stopLiveRecording);
+
       refreshProfiles().catch((error) => {
         profileSelect.replaceChildren(new Option("Could not load profiles", ""));
+        liveProfileSelect.replaceChildren(new Option("Could not load profiles", ""));
         setStatus($("#analyze-status"), error.message, true);
       });
     </script>

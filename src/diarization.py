@@ -1,17 +1,21 @@
 import argparse
 import os
+import tempfile
 from math import gcd
 from pathlib import Path
 from functools import lru_cache
+from types import SimpleNamespace
 from typing import Any, Callable, Sequence
 
 import numpy as np
 import soundfile as sf
+import torch
 from faster_whisper import WhisperModel
 from pyannote.audio import Pipeline
 from scipy.signal import resample_poly
 
 DIARIZATION_MODEL = "pyannote/speaker-diarization-community-1"
+PARAKEET_MODEL = "mlx-community/parakeet-tdt-0.6b-v3"
 
 
 @lru_cache(maxsize=2)
@@ -21,6 +25,14 @@ def load_whisper_model(model_size: str = "base") -> WhisperModel:
         device="cpu",
         compute_type="int8",
     )
+
+@lru_cache(maxsize=2)
+def load_parakeet_model(model_id: str = PARAKEET_MODEL):
+    try:
+        from parakeet_mlx import from_pretrained
+    except ImportError as exc:
+        raise RuntimeError("Parakeet requires the .venv-parakeet environment.") from exc
+    return from_pretrained(model_id)
 
 
 def resample_to_16khz(audio: np.ndarray, sample_rate: int) -> np.ndarray:
@@ -93,7 +105,7 @@ def transcribe_array(
     turns: Sequence[tuple[float, float, str]],
     sample_rate: int = 16000,
     language: str = "en",
-    model_size: str = "base",
+    model_size: str = PARAKEET_MODEL,
 ) -> list[dict]:
     """Transcribe already-loaded audio (e.g. a live recording).
 
@@ -101,6 +113,30 @@ def transcribe_array(
     to 16 kHz before transcription, exactly as file audio is.
     """
     audio_16k = resample_to_16khz(audio, sample_rate)
+
+    if "parakeet" in model_size.lower():
+        import mlx.core as mx
+        with tempfile.NamedTemporaryFile(suffix=".wav") as audio_file:
+            sf.write(audio_file.name, audio_16k, 16000)
+            result = load_parakeet_model(model_size).transcribe(
+                audio_file.name,
+                dtype=mx.bfloat16,
+                chunk_duration=120.0,
+                overlap_duration=15.0,
+            )
+        segments = []
+        for sentence in result.sentences:
+            words = [
+                SimpleNamespace(
+                    start=token.start,
+                    end=token.end,
+                    word=token.text,
+                )
+                for token in sentence.tokens
+            ]
+            segments.append(SimpleNamespace(words=words))
+        return align_words(segments, turns)
+
     segments, _ = load_whisper_model(model_size).transcribe(
         audio_16k,
         language=language,
@@ -114,7 +150,7 @@ def transcribe_with_speakers(
     audio_path: str | Path,
     turns: Sequence[tuple[float, float, str]],
     language: str = "en",
-    model_size: str = "base",
+    model_size: str = PARAKEET_MODEL,
 ) -> list[dict]:
     audio = load_audio(audio_path)
     return transcribe_array(
@@ -136,6 +172,8 @@ def load_diarization_pipeline(token: str | None = None) -> Pipeline:
         raise RuntimeError(
             f"Could not load {DIARIZATION_MODEL!r}. Check model access and HF_TOKEN."
         )
+    if torch.backends.mps.is_available() and hasattr(pipeline, "to"):
+        pipeline.to(torch.device("mps"))
     return pipeline
 
 
