@@ -9,13 +9,8 @@ import threading
 from urllib.parse import unquote, urlparse
 import uuid
 
-from src.diarization import (
-    DIARIZATION_MODEL,
-    diarize_with_pipeline,
-    load_diarization_pipeline,
-    transcribe_with_speakers,
-)
-from src.speaker_embedding import extract_speaker_embeddings
+from src.model_ids import PARAKEET_MODEL, SORTFORMER_MODEL, TITANET_MODEL
+from src.nemo_pipeline import clean_speaker_intervals, decode_audio, diarize, speaker_embeddings, transcribe
 from src.speaker_identification import (
     create_profile,
     load_profile,
@@ -30,25 +25,15 @@ from src.transcript_storage import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PROFILE_DIRECTORY = PROJECT_ROOT / "models" / "clinician_profiles"
+PROFILE_DIRECTORY = PROJECT_ROOT / "models" / "titanet_clinician_profiles"
 TRANSCRIPT_DIRECTORY = DEFAULT_TRANSCRIPT_DIRECTORY
 WEB_DIRECTORY = PROJECT_ROOT / "web"
 MAX_UPLOAD_BYTES = 250 * 1024 * 1024
 ALLOWED_AUDIO_EXTENSIONS = {".aac", ".flac", ".m4a", ".mp3", ".ogg", ".wav"}
 
-_pipeline = None
-_pipeline_lock = threading.Lock()
 _inference_lock = threading.Lock()
 _jobs: dict[str, dict] = {}
 _jobs_lock = threading.Lock()
-
-
-def get_pipeline():
-    global _pipeline
-    with _pipeline_lock:
-        if _pipeline is None:
-            _pipeline = load_diarization_pipeline()
-        return _pipeline
 
 
 def get_profiles() -> list[dict[str, str]]:
@@ -68,24 +53,24 @@ def _display_path(path: Path) -> str:
 
 
 def serialize_analysis(
-    diarization_output,
+    turns: list[tuple[float, float, str]],
+    embeddings: dict,
     profile_path: Path,
     threshold: float,
     transcript: list[dict] | None = None,
     source: str = "upload",
 ) -> dict:
-    profile = load_profile(profile_path)
-    speaker_embeddings = extract_speaker_embeddings(diarization_output)
-    matches = match_speakers(speaker_embeddings, profile, threshold)
+    profile = load_profile(profile_path, expected_model_id=TITANET_MODEL)
+    matches = match_speakers(embeddings, profile, threshold)
     match_by_label = {match.speaker_label: match for match in matches}
 
     segments = [
         {
-            "start": float(turn.start),
-            "end": float(turn.end),
+            "start": float(start),
+            "end": float(end),
             "speaker": speaker,
         }
-        for turn, speaker in diarization_output.speaker_diarization
+        for start, end, speaker in turns
     ]
     return {
         "clinician_id": profile.clinician_id,
@@ -93,12 +78,12 @@ def serialize_analysis(
         "source": source,
         "speakers": [
             {
-                "label": match.speaker_label,
-                "similarity": match.similarity,
-                "matched": match.matched,
-                "role": "Clinician match" if match.matched else "Unknown",
+                "label": label,
+                "similarity": match_by_label[label].similarity if label in match_by_label else None,
+                "matched": match_by_label[label].matched if label in match_by_label else False,
+                "role": "Clinician match" if label in match_by_label and match_by_label[label].matched else "Unknown",
             }
-            for match in matches
+            for label in sorted({speaker for _, _, speaker in turns})
         ],
         "segments": segments,
         "transcript": transcript or [],
@@ -126,39 +111,6 @@ def get_job(job_id: str) -> dict | None:
         return dict(job) if job is not None else None
 
 
-def pipeline_progress(job_id: str):
-    def report(step: str, _artifact=None, **details) -> None:
-        completed = details.get("completed")
-        total = details.get("total")
-        if (
-            isinstance(completed, (int, float))
-            and isinstance(total, (int, float))
-            and total > 0
-        ):
-            fraction = max(0.0, min(1.0, completed / total))
-        else:
-            fraction = 0.0
-
-        if step == "segmentation":
-            progress = 8 + round(57 * fraction)
-            message = "Detecting speech and speaker turns"
-        elif step == "embeddings":
-            progress = 68 + round(27 * fraction)
-            message = "Comparing speaker voice embeddings"
-        elif step == "speaker_counting":
-            progress = 67
-            message = "Estimating active speakers"
-        elif step == "discrete_diarization":
-            progress = 96
-            message = "Finishing speaker timeline"
-        else:
-            return
-
-        update_job(job_id, progress=progress, phase=message)
-
-    return report
-
-
 def run_job(
     job_id: str,
     task: str,
@@ -166,7 +118,6 @@ def run_job(
     audio_content: bytes,
     clinician_id: str | None = None,
     profile_path: Path | None = None,
-    num_speakers: int | None = None,
     threshold: float | None = None,
 ) -> None:
     update_job(
@@ -176,8 +127,6 @@ def run_job(
         phase="Loading diarization model",
     )
     try:
-        pipeline = get_pipeline()
-        update_job(job_id, progress=6, phase="Starting audio analysis")
         prefix = (
             "speaker-enrollment-"
             if task == "enroll"
@@ -189,50 +138,50 @@ def run_job(
             audio_path = Path(directory) / f"audio{suffix}"
             audio_path.write_bytes(audio_content)
             with _inference_lock:
-                output = diarize_with_pipeline(
-                    pipeline,
-                    audio_path,
-                    num_speakers=1 if task == "enroll" else num_speakers,
-                    progress_callback=pipeline_progress(job_id),
-                )
+                update_job(job_id, progress=6, phase="Decoding audio")
+                audio = decode_audio(audio_path, Path(directory) / "decoded.wav")
+                update_job(job_id, progress=12, phase="Detecting speakers with Sortformer")
+                turns = diarize(audio)
+                if task == "enroll":
+                    intervals = clean_speaker_intervals(turns)
+                    eligible = [
+                        speaker for speaker, spans in intervals.items()
+                        if sum(end - start for start, end in spans) >= 1.0
+                    ]
+                    if len(eligible) != 1:
+                        raise ValueError(
+                            "Enrollment requires one detected speaker with at least one "
+                            "second of non-overlapping speech. Use a clinician-only recording."
+                        )
+                update_job(job_id, progress=45, phase="Extracting TitaNet speaker embeddings")
+                embeddings = speaker_embeddings(audio, turns)
 
-            if task == "enroll":
-                embeddings = extract_speaker_embeddings(output)
-                if len(embeddings) != 1:
-                    raise ValueError(
-                        "Enrollment audio must contain one speaker. Use a clean "
-                        "recording containing only the clinician."
+                if task == "enroll":
+                    if eligible[0] not in embeddings:
+                        raise ValueError(
+                            "Not enough non-overlapping speech to enroll the clinician."
+                        )
+                    profile = create_profile(
+                        clinician_id,
+                        [embeddings[eligible[0]]],
+                        model_id=TITANET_MODEL,
                     )
-                profile = create_profile(
-                    clinician_id,
-                    list(embeddings.values()),
-                    model_id=DIARIZATION_MODEL,
-                )
-                output_path = PROFILE_DIRECTORY / f"{clinician_id}.npz"
-                save_profile(profile, output_path)
-                result = {
-                    "clinician_id": clinician_id,
-                    "profile": output_path.name,
-                    "message": "Clinician voice profile saved locally.",
-                }
-            else:
-                turns = [
-                    (turn.start, turn.end, speaker)
-                    for turn, speaker in output.speaker_diarization
-                ]
-                update_job(
-                    job_id,
-                    progress=97,
-                    phase=(
-                        "Transcribing live recording and aligning speaker labels"
-                        if task == "live-analyze"
-                        else "Transcribing speech and aligning speaker labels"
-                    ),
-                )
-                with _inference_lock:
-                    transcript = transcribe_with_speakers(audio_path, turns)
+                    output_path = PROFILE_DIRECTORY / f"{clinician_id}.npz"
+                    save_profile(profile, output_path)
+                    result = {
+                        "clinician_id": clinician_id,
+                        "profile": output_path.name,
+                        "message": "Clinician voice profile saved locally.",
+                    }
+                else:
+                    update_job(job_id, progress=60, phase="Transcribing speech with Parakeet")
+                    transcript = transcribe(audio, turns)
+
+            if task != "enroll":
+                update_job(job_id, progress=95, phase="Matching speakers and saving transcript")
                 result = serialize_analysis(
-                    output,
+                    turns,
+                    embeddings,
                     profile_path,
                     threshold,
                     transcript,
@@ -247,7 +196,11 @@ def run_job(
                         result,
                         TRANSCRIPT_DIRECTORY,
                         session_id=job_id,
-                        metadata={"diarization_model": DIARIZATION_MODEL},
+                        metadata={
+                            "diarization_model": SORTFORMER_MODEL,
+                            "transcription_model": PARAKEET_MODEL,
+                            "speaker_embedding_model": TITANET_MODEL,
+                        },
                     )
                     result["saved_files"] = {
                         "json": _display_path(saved["json"]),
@@ -300,7 +253,6 @@ def start_job(task: str, **parameters) -> str:
             parameters["audio_content"],
             parameters.get("clinician_id"),
             parameters.get("profile_path"),
-            parameters.get("num_speakers"),
             parameters.get("threshold"),
         ),
         daemon=True,
@@ -522,12 +474,9 @@ class SpeakerRecognitionHandler(BaseHTTPRequestHandler):
             raise ValueError("Select an existing clinician profile.")
 
         try:
-            num_speakers = int(self._required_text(fields, "num_speakers"))
             threshold = float(self._required_text(fields, "threshold"))
         except ValueError as error:
-            raise ValueError("Speaker count and threshold must be valid numbers.") from error
-        if num_speakers < 1:
-            raise ValueError("Speaker count must be at least one.")
+            raise ValueError("Threshold must be a valid number.") from error
         if not -1.0 <= threshold <= 1.0:
             raise ValueError("Threshold must be between -1 and 1.")
 
@@ -537,7 +486,6 @@ class SpeakerRecognitionHandler(BaseHTTPRequestHandler):
             suffix=suffix,
             audio_content=content,
             profile_path=profile_path,
-            num_speakers=num_speakers,
             threshold=threshold,
         )
 

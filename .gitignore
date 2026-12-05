@@ -1,13 +1,15 @@
 .venv/
 venv/
+.venv-parakeet/
+.venv-nemo/
+.model_cache/
 __pycache__/
 *.pyc
 .env
-.npz 
+.npz
 .wav
 .m4a
 .DS_Store
 data/
 models/
 transcripts/
-.venv-parakeet/

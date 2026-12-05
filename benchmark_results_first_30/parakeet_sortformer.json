@@ -1,0 +1,1794 @@
+{
+  "model": "nvidia/parakeet-tdt-0.6b-v2",
+  "device": "cpu",
+  "chunk_seconds": 30,
+  "context_seconds": 1,
+  "elapsed_seconds": 54.27964412502479,
+  "audio_seconds": 1800.0,
+  "diarization": "nvidia/diar_streaming_sortformer_4spk-v2.1",
+  "rtf": 0.030155357847235994,
+  "reference_words": 5149,
+  "wer": 0.09846572149932026,
+  "exploratory_speaker_attributed_wer": 0.30840939988347255,
+  "reference_speaker_labels_independently_verified": false,
+  "unknown_words": 20,
+  "speaker_word_counts": {
+    "speaker_0": 8,
+    "speaker_1": 1930,
+    "speaker_2": 516,
+    "UNKNOWN": 20,
+    "speaker_3": 2588
+  },
+  "turns": [
+    {
+      "start": 0.16,
+      "end": 2.96,
+      "speaker": "speaker_0",
+      "text": " Participants have given their consent to being recorded."
+    },
+    {
+      "start": 4.24,
+      "end": 4.96,
+      "speaker": "speaker_1",
+      "text": " How are you?"
+    },
+    {
+      "start": 5.28,
+      "end": 6.640000000000001,
+      "speaker": "speaker_2",
+      "text": " I'm good. How are you?"
+    },
+    {
+      "start": 6.96,
+      "end": 17.04,
+      "speaker": "speaker_1",
+      "text": " Good. I'm just trying to see here. Okay, perfect. I was just trying to get rid of that so I could actually see you. My name is Jordan. Nice to meet you."
+    },
+    {
+      "start": 17.36,
+      "end": 18.64,
+      "speaker": "speaker_2",
+      "text": " Nice to meet you. I'm Farah."
+    },
+    {
+      "start": 19.04,
+      "end": 21.52,
+      "speaker": "speaker_1",
+      "text": " Nice to meet you. So, is it okay if I record?"
+    },
+    {
+      "start": 22.080000000000002,
+      "end": 22.64,
+      "speaker": "speaker_2",
+      "text": " Yes, totally."
+    },
+    {
+      "start": 22.8,
+      "end": 31.8,
+      "speaker": "speaker_1",
+      "text": " Okay. Amazing. So I'm just going to hit record for now. It's going to be a video recording and it's going to push a notification to your computer to give consent."
+    },
+    {
+      "start": 32.36,
+      "end": 32.68,
+      "speaker": "speaker_2",
+      "text": " Yes."
+    },
+    {
+      "start": 33.16,
+      "end": 49.8,
+      "speaker": "speaker_1",
+      "text": " Okay. Perfect. All good. Okay. Amazing. Well, my name is Jordan. We're going to do this whole testing process together, and we'll start today with the intake session. So we'll go over some of the things that you filled out. I know it was a lot of paperwork. So thank you for doing all those things."
+    },
+    {
+      "start": 50.44,
+      "end": 50.84,
+      "speaker": "speaker_2",
+      "text": " Of course."
+    },
+    {
+      "start": 51.08,
+      "end": 52.519999999999996,
+      "speaker": "speaker_1",
+      "text": " Did it take a long time?"
+    },
+    {
+      "start": 54.04,
+      "end": 54.84,
+      "speaker": "speaker_2",
+      "text": " Kind of."
+    },
+    {
+      "start": 55.16,
+      "end": 55.400000000000006,
+      "speaker": "speaker_1",
+      "text": " Yeah."
+    },
+    {
+      "start": 55.72,
+      "end": 56.519999999999996,
+      "speaker": "speaker_2",
+      "text": " Yeah. Some"
+    },
+    {
+      "start": 56.519999999999996,
+      "end": 61.24,
+      "speaker": "speaker_1",
+      "text": " of them are longer than others. Some of them are quick responses. Others take a little bit more time."
+    },
+    {
+      "start": 61.56,
+      "end": 61.8,
+      "speaker": "speaker_2",
+      "text": " Yeah."
+    },
+    {
+      "start": 62.44,
+      "end": 63.96,
+      "speaker": "speaker_1",
+      "text": " You're at school right now?"
+    },
+    {
+      "start": 64.52,
+      "end": 66.6,
+      "speaker": "speaker_2",
+      "text": " I am. I'm at like in office."
+    },
+    {
+      "start": 66.92,
+      "end": 68.76,
+      "speaker": "speaker_1",
+      "text": " Okay, perfect. What school do you go to?"
+    },
+    {
+      "start": 69.08,
+      "end": 71.4,
+      "speaker": "speaker_2",
+      "text": " I go to Fieldston. Yeah."
+    },
+    {
+      "start": 71.96000000000001,
+      "end": 73.88,
+      "speaker": "speaker_1",
+      "text": " And are you in 11th grade or 12th grade?"
+    },
+    {
+      "start": 74.12,
+      "end": 74.76,
+      "speaker": "speaker_2",
+      "text": " 12th grade."
+    },
+    {
+      "start": 74.92,
+      "end": 76.2,
+      "speaker": "speaker_1",
+      "text": " Nice. Senior."
+    },
+    {
+      "start": 76.52,
+      "end": 77.0,
+      "speaker": "speaker_2",
+      "text": " Yes."
+    },
+    {
+      "start": 77.64,
+      "end": 78.92,
+      "speaker": "speaker_1",
+      "text": " How's it going so far?"
+    },
+    {
+      "start": 79.56,
+      "end": 83.32,
+      "speaker": "speaker_2",
+      "text": " It's going well. It's obviously a very like stressful year."
+    },
+    {
+      "start": 83.56,
+      "end": 83.88,
+      "speaker": "speaker_1",
+      "text": " Yes."
+    },
+    {
+      "start": 85.16,
+      "end": 90.68,
+      "speaker": "speaker_2",
+      "text": " But I'm enjoying it. I'm really liking all my classes and it's going well."
+    },
+    {
+      "start": 91.0,
+      "end": 94.04,
+      "speaker": "speaker_1",
+      "text": " Good. Senior year is stressful, but also fun at the same time."
+    },
+    {
+      "start": 94.36,
+      "end": 96.84,
+      "speaker": "speaker_2",
+      "text": " Yes. Very much. So."
+    },
+    {
+      "start": 97.48,
+      "end": 114.92,
+      "speaker": "speaker_1",
+      "text": " All right. Good. So I have a bunch of questions of things that I want to ask you, but I figured if there's anything else that you feel like you didn't get to talk about on any of the intake forums, I figured maybe we could start with that. And if not, I can just jump into some of the things that I have questions on."
+    },
+    {
+      "start": 116.44,
+      "end": 116.6,
+      "speaker": "speaker_2",
+      "text": " Yeah,"
+    },
+    {
+      "start": 117.72,
+      "end": 123.56,
+      "speaker": "speaker_2",
+      "text": " I think you can probably just jump into your questions. I can't think of anything that like"
+    },
+    {
+      "start": 125.64,
+      "end": 126.2,
+      "speaker": "speaker_1",
+      "text": " stands out."
+    },
+    {
+      "start": 126.52,
+      "end": 126.68,
+      "speaker": "speaker_2",
+      "text": " Yeah."
+    },
+    {
+      "start": 127.24,
+      "end": 148.76,
+      "speaker": "speaker_1",
+      "text": " Okay, perfect. So, also, I just wanted to mention around like 4:30, 4:40-ish, Jared, who's one of our neuropsychologists, is going to come in and talk a little bit too. So, just we'll have our time to talk about things and answer some of these questions. And then I'm sure he's going to have some of his own questions too. So, he's going to pop in around 4:30, 4:40-ish."
+    },
+    {
+      "start": 149.72,
+      "end": 151.0,
+      "speaker": "speaker_2",
+      "text": " Okay, great. Okay."
+    },
+    {
+      "start": 153.56,
+      "end": 157.48,
+      "speaker": "speaker_1",
+      "text": " Can you see me and hear me? Okay. Everything looks good on your end?"
+    },
+    {
+      "start": 157.8,
+      "end": 158.04,
+      "speaker": "speaker_2",
+      "text": " Yes."
+    },
+    {
+      "start": 158.28,
+      "end": 165.16,
+      "speaker": "speaker_1",
+      "text": " Okay, perfect. Because I just have another document up. So if it looks like I'm looking in a different direction, I'm just typing on my screen over here."
+    },
+    {
+      "start": 166.36,
+      "end": 183.88,
+      "speaker": "speaker_1",
+      "text": " So I know you're looking for this evaluation to see if there's been any changes in your ADHD at all and to get a better understanding of what things are a result of your ADHD, what things are not a result of your ADHD, and learn learn like specific strategies. Oh, sorry, are you good? Oh, no, no,"
+    },
+    {
+      "start": 183.96,
+      "end": 184.6,
+      "speaker": "speaker_2",
+      "text": " no, yeah, all good."
+    },
+    {
+      "start": 185.24,
+      "end": 197.88,
+      "speaker": "speaker_1",
+      "text": " Perfect. Um, so I was able to look through some of the things that you filled out. Um, and I know you're taking medic medication right now for the last two years, you've been on the same medication, right?"
+    },
+    {
+      "start": 198.84,
+      "end": 199.4,
+      "speaker": "speaker_2",
+      "text": " Yes,"
+    },
+    {
+      "start": 200.04,
+      "end": 203.88,
+      "speaker": "speaker_1",
+      "text": " okay. Do you know how many milligrams you take of that medication?"
+    },
+    {
+      "start": 204.76,
+      "end": 208.04,
+      "speaker": "speaker_2",
+      "text": " I unfortunately do not, I feel like it's written somewhere, but"
+    },
+    {
+      "start": 208.44,
+      "end": 212.6,
+      "speaker": "speaker_1",
+      "text": " I'm sure it is. Um, Okay, I'm just gonna make a quick note."
+    },
+    {
+      "start": 213.8,
+      "end": 220.76,
+      "speaker": "speaker_1",
+      "text": " And if that's something that you like think about or you remember before our next testing appointment, we can talk about at the end, too."
+    },
+    {
+      "start": 221.08,
+      "end": 221.48,
+      "speaker": "speaker_2",
+      "text": " Yeah, yeah."
+    },
+    {
+      "start": 224.2,
+      "end": 232.28,
+      "speaker": "speaker_1",
+      "text": " Okay, perfect. Moving into anything else that you've thought about since you filled in those forms about why you want the evaluation, or you think that kind of covers"
+    },
+    {
+      "start": 232.28,
+      "end": 232.6,
+      "speaker": "UNKNOWN",
+      "text": " it?"
+    },
+    {
+      "start": 233.24,
+      "end": 241.08,
+      "speaker": "speaker_2",
+      "text": " I think it kind of covers it. Yeah, I mean, I don't know if I articulated this anywhere, but I guess just"
+    },
+    {
+      "start": 242.2,
+      "end": 249.72,
+      "speaker": "speaker_2",
+      "text": " because I recently sort of experienced like a sort of break in between like getting back on my medication."
+    },
+    {
+      "start": 251.88,
+      "end": 252.2,
+      "speaker": "speaker_2",
+      "text": " And"
+    },
+    {
+      "start": 253.24,
+      "end": 266.52,
+      "speaker": "speaker_2",
+      "text": " I before like in that break, I was like not on the medication that I usually am on. And it obviously I felt like much less like, you know, attentive and like intensely like engaged in things."
+    },
+    {
+      "start": 266.76,
+      "end": 267.0,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 267.24,
+      "end": 303.72,
+      "speaker": "speaker_2",
+      "text": " But I will say that like after being back on the medication, I've been more focused, but I also have been like much more burnt out while not improving in productivity as much as I have in the past. I feel like I've just like the ratio of like productivity to like burnout is like it's it's like much more skewed, I feel than like usual. Um, so I guess I'm just curious as to like if there has been a change in how how much I need medication and"
+    },
+    {
+      "start": 305.24,
+      "end": 305.48,
+      "speaker": "speaker_2",
+      "text": " yeah,"
+    },
+    {
+      "start": 307.08,
+      "end": 307.4,
+      "speaker": "speaker_2",
+      "text": " anyway."
+    },
+    {
+      "start": 307.72,
+      "end": 317.48,
+      "speaker": "speaker_1",
+      "text": " So, just to make sure I'm getting it correctly, you feel like you're burning out quicker and being less productive, or you feel like you're more productive but also getting more burnt out?"
+    },
+    {
+      "start": 318.12,
+      "end": 324.76,
+      "speaker": "speaker_2",
+      "text": " I feel like I'm I am getting more slightly more productive, but more burnt out quicker."
+    },
+    {
+      "start": 325.08,
+      "end": 327.88,
+      "speaker": "speaker_1",
+      "text": " But you're you're getting burnt out faster than you had been before."
+    },
+    {
+      "start": 328.2,
+      "end": 328.52,
+      "speaker": "speaker_2",
+      "text": " Yeah,"
+    },
+    {
+      "start": 328.84,
+      "end": 329.0,
+      "speaker": "speaker_1",
+      "text": " okay,"
+    },
+    {
+      "start": 329.56,
+      "end": 330.92,
+      "speaker": "speaker_2",
+      "text": " that's sort of what it feels"
+    },
+    {
+      "start": 330.92,
+      "end": 331.24,
+      "speaker": "UNKNOWN",
+      "text": " like."
+    },
+    {
+      "start": 333.08,
+      "end": 348.44,
+      "speaker": "speaker_1",
+      "text": " And do you think is there like a lot of stuff going on? Obviously, I know like college applications can be a lot, and there's like a lot of other things going on. But is there anything else that you can identify that's starting like when you started school? When was the break in between medication when you were off and on?"
+    },
+    {
+      "start": 349.0,
+      "end": 352.04,
+      "speaker": "speaker_3",
+      "text": " Well, I usually don't have medication"
+    },
+    {
+      "start": 354.6,
+      "end": 355.8,
+      "speaker": "speaker_2",
+      "text": " at all in the summer."
+    },
+    {
+      "start": 355.96,
+      "end": 356.2,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 357.08,
+      "end": 357.4,
+      "speaker": "speaker_2",
+      "text": " But"
+    },
+    {
+      "start": 359.4,
+      "end": 365.8,
+      "speaker": "speaker_2",
+      "text": " yeah, I I went when I came back to school, I wasn't on it. And then about a week ago, maybe a week and a half,"
+    },
+    {
+      "start": 366.44,
+      "end": 366.6,
+      "speaker": "UNKNOWN",
+      "text": " maybe"
+    },
+    {
+      "start": 366.76,
+      "end": 395.96,
+      "speaker": "speaker_2",
+      "text": " two weeks ago, but like in the like somewhat recently, I got back on. Um, and I actually what I should have clarified this. Uh, in the like beginning of the school year, before I got back on my medication, I was taking like an ADHD medication. It just was like a very small one, it just like wasn't the one that I'm usually like prescribed. It was just like a much less intense one. Which I was sort of worried would make me not be able to focus as much as I needed to, but it was, it was actually going very well."
+    },
+    {
+      "start": 396.2,
+      "end": 396.36,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 396.92,
+      "end": 410.44,
+      "speaker": "speaker_2",
+      "text": " And then when I got on the new one, it just felt like I just felt a bit more like stressed and like burnt out quicker. And like, I felt like more was like I felt stronger effects, but it wasn't necessarily making me like more productive than before."
+    },
+    {
+      "start": 411.0,
+      "end": 411.32,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 412.6,
+      "end": 419.24,
+      "speaker": "speaker_1",
+      "text": " Got it. So you don't usually take medication over the summer, but you started. Do you remember which medicine you were on before switching back to this new one?"
+    },
+    {
+      "start": 420.52,
+      "end": 421.08,
+      "speaker": "speaker_3",
+      "text": " I don't."
+    },
+    {
+      "start": 421.56,
+      "end": 421.64,
+      "speaker": "speaker_2",
+      "text": " Okay."
+    },
+    {
+      "start": 422.76,
+      "end": 423.8,
+      "speaker": "speaker_1",
+      "text": " Totally fun."
+    },
+    {
+      "start": 428.28,
+      "end": 428.44,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 430.04,
+      "end": 435.24,
+      "speaker": "speaker_1",
+      "text": " Okay. Yeah. And this evaluation can help to tease some of that stuff out and be able to see"
+    },
+    {
+      "start": 436.52,
+      "end": 445.24,
+      "speaker": "speaker_1",
+      "text": " what you're good at right now, what you're finding you're having more trouble with, and can give recommendations for how to best support you. So I think this is the perfect place to be."
+    },
+    {
+      "start": 447.8,
+      "end": 458.76,
+      "speaker": "speaker_1",
+      "text": " Okay, jumping into your family history history section, I know you said everyone in your immediate family has a diagnosis of ADHD. Who specifically in your family has that diagnosis?"
+    },
+    {
+      "start": 459.08,
+      "end": 505.08,
+      "speaker": "speaker_3",
+      "text": " Yes, so both my mother and father have are diagnosed with ADHD. They were both diagnosed later in life. I have two older brothers. My oldest brother was diagnosed with ADHD. I don't know what he's currently 27, so there's a big age gap. So I don't know how when that exactly was, but I do know that he has ADHD. um, but he is he is very uh academic and more just like hyper-focused. I know that my middle brother, who is 23, he has ADHD and he has it the most severe of everyone in my family for sure. Um, and he was diagnosed pretty young, and he also of everyone has the most other like um mental and learning disorders."
+    },
+    {
+      "start": 511.4,
+      "end": 516.28,
+      "speaker": "speaker_1",
+      "text": " And you're, you said that he has, is that your brother that has anxiety too?"
+    },
+    {
+      "start": 516.6,
+      "end": 517.0,
+      "speaker": "speaker_3",
+      "text": " Yes."
+    },
+    {
+      "start": 517.32,
+      "end": 517.64,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 520.92,
+      "end": 521.08,
+      "speaker": "UNKNOWN",
+      "text": " I"
+    },
+    {
+      "start": 521.08,
+      "end": 524.76,
+      "speaker": "speaker_3",
+      "text": " don't know if I articulated this anywhere, but he also has bipolar disorder."
+    },
+    {
+      "start": 524.84,
+      "end": 525.0,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 526.6,
+      "end": 527.56,
+      "speaker": "speaker_1",
+      "text": " Middle brother."
+    },
+    {
+      "start": 527.88,
+      "end": 528.36,
+      "speaker": "speaker_3",
+      "text": " Yes."
+    },
+    {
+      "start": 528.92,
+      "end": 529.24,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 534.36,
+      "end": 534.68,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 537.88,
+      "end": 561.32,
+      "speaker": "speaker_1",
+      "text": " Nothing there, nothing there. We can skip through some of these things. Um, so I got a chance to look through your documents and the neuropsych report too that was done by a child mind. So, you were diagnosed with ADHD at seven by a psychiatrist, and then you got that full evaluation through the child mind institute when you were 10. So, a couple years later, that was the first time that you remember getting diagnosed with ADHD, right?"
+    },
+    {
+      "start": 561.64,
+      "end": 561.96,
+      "speaker": "speaker_3",
+      "text": " Yes,"
+    },
+    {
+      "start": 562.28,
+      "end": 563.56,
+      "speaker": "speaker_1",
+      "text": " no other time before seven,"
+    },
+    {
+      "start": 564.12,
+      "end": 565.32,
+      "speaker": "speaker_3",
+      "text": " no other time before seven."
+    },
+    {
+      "start": 565.56,
+      "end": 565.88,
+      "speaker": "speaker_1",
+      "text": " Okay,"
+    },
+    {
+      "start": 567.08,
+      "end": 577.8,
+      "speaker": "speaker_1",
+      "text": " um, all right, moving into the educational history, So I know you've gotten extra time in school and you can take exams in a different setting. Is that still what you're getting right now as a senior?"
+    },
+    {
+      "start": 578.12,
+      "end": 578.44,
+      "speaker": "speaker_3",
+      "text": " Yeah."
+    },
+    {
+      "start": 578.92,
+      "end": 579.08,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 580.68,
+      "end": 590.12,
+      "speaker": "speaker_1",
+      "text": " And then I also saw that you wrote that you struggled with completing the math section of the SAT and ACT. Do you feel like it was because you didn't have enough time? Was it the content?"
+    },
+    {
+      "start": 591.64,
+      "end": 614.68,
+      "speaker": "speaker_3",
+      "text": " It sort of both. It felt like at first I thought that it was more the content because I'm generally better with like English than I am with math. Um, so it would take me a while to just like remember and figure everything out and check everything and keep track of everything. So then I would run out of time and not finish all the questions. But then I continued to like study, and"
+    },
+    {
+      "start": 614.68,
+      "end": 614.84,
+      "speaker": "speaker_2",
+      "text": " I"
+    },
+    {
+      "start": 614.84,
+      "end": 633.8,
+      "speaker": "speaker_3",
+      "text": " studied like quite a lot. And it wasn't like I could complete like all the questions, it wasn't that, it was just that it felt like time moved like a lot faster on the math section. And so then it took me like many tests before I finished it. So I think it felt like I didn't have enough time."
+    },
+    {
+      "start": 634.12,
+      "end": 634.28,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 635.8,
+      "end": 635.96,
+      "speaker": "UNKNOWN",
+      "text": " So"
+    },
+    {
+      "start": 636.04,
+      "end": 652.84,
+      "speaker": "speaker_1",
+      "text": " at first, it was kind of like you feel like naturally you're better in the English realm. So math was already starting out as something that was a little bit more challenging for you. But ultimately, it was like the amount of time that you had to be able to complete it that was where you struggled."
+    },
+    {
+      "start": 653.16,
+      "end": 653.32,
+      "speaker": "speaker_3",
+      "text": " Yeah."
+    },
+    {
+      "start": 653.88,
+      "end": 654.2,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 657.08,
+      "end": 657.24,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 659.08,
+      "end": 665.08,
+      "speaker": "speaker_1",
+      "text": " Any other, any like learning concerns at all? Anything you've struggled with throughout your school years?"
+    },
+    {
+      "start": 668.6,
+      "end": 668.92,
+      "speaker": "speaker_3",
+      "text": " No."
+    },
+    {
+      "start": 669.48,
+      "end": 669.8,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 673.32,
+      "end": 673.96,
+      "speaker": "speaker_1",
+      "text": " All right."
+    },
+    {
+      "start": 677.64,
+      "end": 695.88,
+      "speaker": "speaker_1",
+      "text": " Moving on to another section. So I know you indicated that you sometimes procrastinate in academic settings. Can you tell me a little bit more about what that looks like and whether it's like with homework in classes, only in school, kind of where that comes up in terms of academic settings?"
+    },
+    {
+      "start": 696.52,
+      "end": 696.84,
+      "speaker": "speaker_3",
+      "text": " Yeah."
+    },
+    {
+      "start": 698.84,
+      "end": 705.96,
+      "speaker": "speaker_3",
+      "text": " I like mostly for homework, it would be that like I, if I'm given an assignment, like it'll take me,"
+    },
+    {
+      "start": 706.6,
+      "end": 706.76,
+      "speaker": "UNKNOWN",
+      "text": " or"
+    },
+    {
+      "start": 706.92,
+      "end": 709.96,
+      "speaker": "speaker_3",
+      "text": " not, it'll take me, it'll be like, I'll just"
+    },
+    {
+      "start": 711.24,
+      "end": 723.16,
+      "speaker": "speaker_3",
+      "text": " this was really more sophomore year. It was just, I put it off a lot. And what would happen was, in my mind, like the way that I saw it, I was like, I have the whole night to do this. Like, even though ideally I would go"
+    },
+    {
+      "start": 723.16,
+      "end": 723.4,
+      "speaker": "UNKNOWN",
+      "text": " to"
+    },
+    {
+      "start": 723.4,
+      "end": 737.08,
+      "speaker": "speaker_3",
+      "text": " sleep early, I technically have hours and hours and hours and hours to do this. And I would start, and then it would, I feel like I would sort of give myself excuses to not like, oh, I have to watch this. Oh, I actually have to, like, you"
+    },
+    {
+      "start": 737.08,
+      "end": 737.08,
+      "speaker": "UNKNOWN",
+      "text": " know,"
+    },
+    {
+      "start": 737.16,
+      "end": 737.72,
+      "speaker": "speaker_3",
+      "text": " like stuff that"
+    },
+    {
+      "start": 737.72,
+      "end": 737.88,
+      "speaker": "speaker_1",
+      "text": " actually"
+    },
+    {
+      "start": 738.2,
+      "end": 759.64,
+      "speaker": "speaker_3",
+      "text": " really didn't matter, just like convincing myself that like these other things mattered more than like the important thing. And it would just like, yeah. And then if it came to like a project, because of the way things worked, it would be like, if I had a project in a week, it would be like, I, I've like, why would I work on that? And I would just spend a lot of time like in the night, I guess, doing it."
+    },
+    {
+      "start": 760.76,
+      "end": 777.4,
+      "speaker": "speaker_3",
+      "text": " Um, so yeah, like, especially sophomore year procrastinating was a big thing. Junior year, like, not so much, but like, it's more just like a general thing. Like, often I, I, it won't be like, I'll go home and I'll immediately do my homework and then won't stop. Like, it'll usually just, but it's more minor now."
+    },
+    {
+      "start": 778.04,
+      "end": 785.8,
+      "speaker": "speaker_1",
+      "text": " Okay. So you feel like in general, though, you're not someone that typically is like jumping to open your math textbook and do your math problems right when you walk through the door."
+    },
+    {
+      "start": 786.12,
+      "end": 786.92,
+      "speaker": "speaker_3",
+      "text": " Exactly. Yeah."
+    },
+    {
+      "start": 787.24,
+      "end": 787.48,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 789.08,
+      "end": 789.4,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 791.16,
+      "end": 796.6,
+      "speaker": "speaker_1",
+      "text": " All right. So I know you completed two questionnaires that were part of that initial stuff."
+    },
+    {
+      "start": 797.64,
+      "end": 804.84,
+      "speaker": "speaker_1",
+      "text": " And there were a few things that I wanted to follow up on. So, on you indicated that several days you feel nervous, anxious, or on edge."
+    },
+    {
+      "start": 805.56,
+      "end": 805.72,
+      "speaker": "speaker_3",
+      "text": " Can"
+    },
+    {
+      "start": 805.72,
+      "end": 812.92,
+      "speaker": "speaker_1",
+      "text": " you tell me a little bit more about kind of those feelings, where they come from, and if there's anything specific that makes you feel that way?"
+    },
+    {
+      "start": 813.24,
+      "end": 840.28,
+      "speaker": "speaker_3",
+      "text": " Yeah. Um, I would say that, like, generally, like, I feel like I'm very like social and I have a lot of friends and everything. But, like, in public settings, I feel that I'm, I am usually very on edge. Like, most people who know me can attest that, like, especially when I'm on medication and especially like at school, I'm just like not like if I'm walking through the halls or if I'm just like, I'm just very, like, I don't feel very comfortable usually. Like, I feel sort of like I'm very much hyper-focusing. Like, I have trouble just kind"
+    },
+    {
+      "start": 840.28,
+      "end": 840.28,
+      "speaker": "UNKNOWN",
+      "text": " of"
+    },
+    {
+      "start": 840.36,
+      "end": 884.04,
+      "speaker": "speaker_3",
+      "text": " like relaxing, and like I'm very much focusing on like my every like move, my every like everything. Like, I just very much hyper focus. I also like, I'm not like paranoid or like a very like fearful person, but like, for example, like if I'm outside, like I'm very conscious of like if I'm about to trip or if like an acorn's about to fall on me or like things like that, just like every sensation, I just am very hyper-aware of. And especially like if I'm crossing the road, like going to or from school, like I'm so conscious of that. I'm very conscious of my posture, like just like things like that. like if I'm just like in a room alone or like with a friend, not so much, but even but like even then, like, I'm like throughout like the school week, I feel like it's not like nervous so much, but just like, yeah, like that's what I would describe it."
+    },
+    {
+      "start": 884.6,
+      "end": 885.96,
+      "speaker": "speaker_1",
+      "text": " So, more like on edge,"
+    },
+    {
+      "start": 886.2,
+      "end": 886.44,
+      "speaker": "speaker_3",
+      "text": " yeah,"
+    },
+    {
+      "start": 886.6,
+      "end": 888.36,
+      "speaker": "speaker_1",
+      "text": " like hyper-aware of your surroundings,"
+    },
+    {
+      "start": 888.68,
+      "end": 889.56,
+      "speaker": "speaker_3",
+      "text": " exactly, exactly."
+    },
+    {
+      "start": 890.28,
+      "end": 899.72,
+      "speaker": "speaker_1",
+      "text": " And do you find that it's mostly when you're at school or walking outside, like walking to and from school, or is it kind of across like at home too? You feel that way?"
+    },
+    {
+      "start": 900.12,
+      "end": 901.4,
+      "speaker": "speaker_3",
+      "text": " I don't really feel that way at home."
+    },
+    {
+      "start": 901.72,
+      "end": 901.8,
+      "speaker": "speaker_1",
+      "text": " I"
+    },
+    {
+      "start": 901.88,
+      "end": 904.2,
+      "speaker": "speaker_3",
+      "text": " only feel it really at school or when I'm walking."
+    },
+    {
+      "start": 906.2,
+      "end": 906.36,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 907.88,
+      "end": 911.24,
+      "speaker": "speaker_1",
+      "text": " When walking to and from school or just to school?"
+    },
+    {
+      "start": 913.24,
+      "end": 921.72,
+      "speaker": "speaker_3",
+      "text": " Like to and from school, but not really that much to and from school. Like it's mostly at school. When I'm walking to and from school, it's mostly just like one, like I have to cross the street."
+    },
+    {
+      "start": 923.08,
+      "end": 923.32,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 926.04,
+      "end": 933.0,
+      "speaker": "speaker_1",
+      "text": " You also said that sometimes you get Easily annoyed or irritable?"
+    },
+    {
+      "start": 934.28,
+      "end": 934.84,
+      "speaker": "speaker_3",
+      "text": " Yes."
+    },
+    {
+      "start": 935.4,
+      "end": 936.52,
+      "speaker": "speaker_1",
+      "text": " Can you tell me a little bit about EP?"
+    },
+    {
+      "start": 936.92,
+      "end": 941.0,
+      "speaker": "speaker_3",
+      "text": " Yes, I feel like I was thinking of something specific when I when I um"
+    },
+    {
+      "start": 944.2,
+      "end": 956.6,
+      "speaker": "speaker_3",
+      "text": " yes, sometimes I this is sort of rare for me, but sometimes I think this is also at school. I'm very easily like,"
+    },
+    {
+      "start": 958.04,
+      "end": 964.2,
+      "speaker": "speaker_3",
+      "text": " or actually, it can happen at home as well, but just very often I find myself being like, um,"
+    },
+    {
+      "start": 965.24,
+      "end": 1004.2,
+      "speaker": "speaker_3",
+      "text": " it's mostly just kind of what if I'm already annoyed, or if I've had like a long day or something like that, it's nothing I would say out of the ordinary. It's just like I'll be like, I'll very like specific expectations. And if like one thing steers off course or someone makes like a little mistake, I kind of run to judgment and I won't act on it. Like I very rarely act on being annoyed, but like very often, even if I haven't had a long day, actually, like just like little things that people do, um, little things that people do, like I'll just get like annoyed, like I'll just get like, I don't know how to, I'm not verbalizing it very well. Um, but yeah."
+    },
+    {
+      "start": 1004.84,
+      "end": 1011.32,
+      "speaker": "speaker_1",
+      "text": " Okay, so like sometimes it's if you're already in an annoyed state, things can just like make you feel more annoyed."
+    },
+    {
+      "start": 1011.64,
+      "end": 1016.92,
+      "speaker": "speaker_3",
+      "text": " Yes, okay. Wait, I'm so sorry. Can I just like do something? I just like have to like put somewhere. Yep,"
+    },
+    {
+      "start": 1017.16,
+      "end": 1017.8,
+      "speaker": "speaker_1",
+      "text": " no problem."
+    },
+    {
+      "start": 1053.88,
+      "end": 1055.08,
+      "speaker": "speaker_2",
+      "text": " Okay, sorry about that."
+    },
+    {
+      "start": 1057.08,
+      "end": 1057.72,
+      "speaker": "speaker_1",
+      "text": " All right."
+    },
+    {
+      "start": 1061.16,
+      "end": 1069.72,
+      "speaker": "speaker_1",
+      "text": " Okay, let me see what I have next here. So, the other thing on this was you said, like, nearly every day you feel like you're so restless that it's hard to sit still."
+    },
+    {
+      "start": 1070.36,
+      "end": 1072.2,
+      "speaker": "speaker_3",
+      "text": " Yeah. I'm. Sorry."
+    },
+    {
+      "start": 1072.36,
+      "end": 1073.4,
+      "speaker": "speaker_1",
+      "text": " Yeah. No, go ahead."
+    },
+    {
+      "start": 1073.72,
+      "end": 1076.28,
+      "speaker": "speaker_3",
+      "text": " I was just going to say I'm just a very fidgety person."
+    },
+    {
+      "start": 1078.04,
+      "end": 1088.04,
+      "speaker": "speaker_3",
+      "text": " I just find that I always I tend to always be moving in some way. I'm not like very, it's not like I'm very like active and like big in my movements, but like"
+    },
+    {
+      "start": 1089.56,
+      "end": 1106.04,
+      "speaker": "speaker_3",
+      "text": " this might be in like another section, I don't know, but like I have a very, very big habit of like picking at like my fingers, like specifically the skin around my nails. Like, I don't really buck my nails, I just like pick at the skin around my nails, and that's something that's like that's I've had that for like years. And like,"
+    },
+    {
+      "start": 1107.24,
+      "end": 1123.64,
+      "speaker": "speaker_3",
+      "text": " like, if I have not like, if I'm not like taking notes in in class or typing or doing something, I will do that. And if for some reason I can't, I almost always bounce my leg. Like, I bought, like, if there is no other option, then I'll bounce my leg, not like very subconsciously. Um, so yeah,"
+    },
+    {
+      "start": 1124.2,
+      "end": 1129.48,
+      "speaker": "speaker_1",
+      "text": " okay. So, if you can't pick your fingernails, you find your leg is bouncing and you're moving around a bit. Okay,"
+    },
+    {
+      "start": 1130.92,
+      "end": 1131.08,
+      "speaker": "speaker_1",
+      "text": " um,"
+    },
+    {
+      "start": 1132.92,
+      "end": 1140.44,
+      "speaker": "speaker_1",
+      "text": " do you feel like it happens mostly in school, at home, when you're bored, or is it kind of across all settings? settings."
+    },
+    {
+      "start": 1143.16,
+      "end": 1157.56,
+      "speaker": "speaker_3",
+      "text": " I never like pick at my fingers if I'm like, I almost always, like, when I think about it, whenever I pick my fingers, I'm like supposed to be doing something. Like, I always do that, like, in class, or if I'm at home"
+    },
+    {
+      "start": 1157.72,
+      "end": 1157.88,
+      "speaker": "UNKNOWN",
+      "text": " and"
+    },
+    {
+      "start": 1157.88,
+      "end": 1200.68,
+      "speaker": "speaker_3",
+      "text": " I'm like, I start an essay, I'll like look at my fingers and then I'll like pick them for like however long. And then, like, that'll be a thing. And I bounce my leg gent. I often, if I'm doing something, not even if I'm nervous, but like if I'm doing a presentation or if I'm telling someone news that I'm very excited to tell them, or if I'm like having an argument, not even an argument, but like a debate. Like, if I'm just like engaged in something that's like sort of like socially demanding in any way, I find that I'll be like bouncing my leg or very intensely. And I not again, not consciously. But if I'm just like relaxing and just like, and if I'm like not on medication, especially, and if it's like a weekend and I'm like watching a movie, almost always I'll be usually that's when I'll be still."
+    },
+    {
+      "start": 1201.72,
+      "end": 1202.76,
+      "speaker": "speaker_1",
+      "text": " You'll be still. Like sitting on"
+    },
+    {
+      "start": 1202.76,
+      "end": 1202.76,
+      "speaker": "UNKNOWN",
+      "text": " the street."
+    },
+    {
+      "start": 1203.72,
+      "end": 1204.44,
+      "speaker": "speaker_1",
+      "text": " Okay, okay."
+    },
+    {
+      "start": 1209.08,
+      "end": 1209.32,
+      "speaker": "UNKNOWN",
+      "text": " Do"
+    },
+    {
+      "start": 1209.32,
+      "end": 1211.16,
+      "speaker": "speaker_1",
+      "text": " you take your medication over the weekend?"
+    },
+    {
+      "start": 1211.72,
+      "end": 1217.16,
+      "speaker": "speaker_3",
+      "text": " No, but sometimes I do when I have like a project that I have to work on. So that's usually on a Sunday."
+    },
+    {
+      "start": 1217.8,
+      "end": 1218.12,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 1220.04,
+      "end": 1223.4,
+      "speaker": "speaker_1",
+      "text": " I'm just going to put a quick note at the top here."
+    },
+    {
+      "start": 1234.92,
+      "end": 1235.24,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 1238.2,
+      "end": 1238.76,
+      "speaker": "speaker_1",
+      "text": " All right."
+    },
+    {
+      "start": 1240.28,
+      "end": 1247.4,
+      "speaker": "speaker_1",
+      "text": " Now, on the next measure, you said several days you feel really tired or like you have little energy."
+    },
+    {
+      "start": 1248.36,
+      "end": 1252.04,
+      "speaker": "speaker_3",
+      "text": " Yeah, like, especially at school, sometimes."
+    },
+    {
+      "start": 1253.88,
+      "end": 1275.32,
+      "speaker": "speaker_3",
+      "text": " Like, I wouldn't say it's like I'm rarely like sleepy. Like, that's not a very common thing, but just sort of feel like groggy. Like I just sort of feel like physically lazy sometimes, like very often, like more often than not. And it's not like even like a sad thing or like a whatever thing. I'll just be like kind of like"
+    },
+    {
+      "start": 1276.92,
+      "end": 1279.16,
+      "speaker": "speaker_3",
+      "text": " I'll just be I'll just feel like tired."
+    },
+    {
+      "start": 1280.92,
+      "end": 1283.24,
+      "speaker": "speaker_1",
+      "text": " Do you get a lot of sleep at night?"
+    },
+    {
+      "start": 1283.88,
+      "end": 1295.8,
+      "speaker": "speaker_3",
+      "text": " Yes, I would say, I would say I do. I used to not. Like I say I do like relative to how much I used to sleep. I keep mentioning sophomore year, but that was that's just like"
+    },
+    {
+      "start": 1296.36,
+      "end": 1296.6,
+      "speaker": "speaker_1",
+      "text": " that's"
+    },
+    {
+      "start": 1296.68,
+      "end": 1297.48,
+      "speaker": "speaker_3",
+      "text": " like a good example to me."
+    },
+    {
+      "start": 1297.72,
+      "end": 1297.8,
+      "speaker": "speaker_1",
+      "text": " Um,"
+    },
+    {
+      "start": 1298.92,
+      "end": 1301.8,
+      "speaker": "speaker_3",
+      "text": " yeah, uh, like sophomore year specifically, I would"
+    },
+    {
+      "start": 1301.8,
+      "end": 1302.04,
+      "speaker": "UNKNOWN",
+      "text": " get"
+    },
+    {
+      "start": 1302.68,
+      "end": 1304.12,
+      "speaker": "speaker_3",
+      "text": " very little sleep, like"
+    },
+    {
+      "start": 1304.28,
+      "end": 1304.6,
+      "speaker": "speaker_1",
+      "text": " very,"
+    },
+    {
+      "start": 1304.68,
+      "end": 1315.96,
+      "speaker": "speaker_3",
+      "text": " very little sleep because what would happen is I would procrastinate so much, but then I like I like I can't go to sleep if like I'm not done with my homework. Like, I'm not, I'm very much like"
+    },
+    {
+      "start": 1316.28,
+      "end": 1316.36,
+      "speaker": "UNKNOWN",
+      "text": " not"
+    },
+    {
+      "start": 1316.68,
+      "end": 1317.08,
+      "speaker": "speaker_3",
+      "text": " like a"
+    },
+    {
+      "start": 1318.28,
+      "end": 1321.56,
+      "speaker": "speaker_3",
+      "text": " it's just like I I don't take like that"
+    },
+    {
+      "start": 1321.8,
+      "end": 1324.36,
+      "speaker": "speaker_2",
+      "text": " lightly very much. Like, I don't like going to school"
+    },
+    {
+      "start": 1324.44,
+      "end": 1326.04,
+      "speaker": "speaker_3",
+      "text": " knowing that there's something that I had to do that I didn't"
+    },
+    {
+      "start": 1326.04,
+      "end": 1327.0,
+      "speaker": "speaker_2",
+      "text": " do. Um,"
+    },
+    {
+      "start": 1327.32,
+      "end": 1327.56,
+      "speaker": "speaker_3",
+      "text": " so"
+    },
+    {
+      "start": 1327.88,
+      "end": 1329.32,
+      "speaker": "speaker_2",
+      "text": " like, what would happen was I would just"
+    },
+    {
+      "start": 1329.32,
+      "end": 1329.88,
+      "speaker": "speaker_3",
+      "text": " procrastinate"
+    },
+    {
+      "start": 1329.88,
+      "end": 1330.04,
+      "speaker": "speaker_2",
+      "text": " so much,"
+    },
+    {
+      "start": 1330.12,
+      "end": 1331.48,
+      "speaker": "speaker_3",
+      "text": " but then I wouldn't like just go to sleep with"
+    },
+    {
+      "start": 1331.48,
+      "end": 1331.56,
+      "speaker": "speaker_2",
+      "text": " the"
+    },
+    {
+      "start": 1331.56,
+      "end": 1332.36,
+      "speaker": "speaker_3",
+      "text": " homework undone. So"
+    },
+    {
+      "start": 1332.44,
+      "end": 1332.76,
+      "speaker": "speaker_2",
+      "text": " then I would"
+    },
+    {
+      "start": 1332.76,
+      "end": 1337.24,
+      "speaker": "speaker_3",
+      "text": " just like sort of extend that. And then I would end up going to bed at like 3 a.m., like, pretty much every night."
+    },
+    {
+      "start": 1337.8,
+      "end": 1338.04,
+      "speaker": "speaker_1",
+      "text": " And then"
+    },
+    {
+      "start": 1338.04,
+      "end": 1346.6,
+      "speaker": "speaker_3",
+      "text": " I wake up at like seven. So then I would get like four hours of sleep. But then there were like some nights when like it would be even longer than that. I would only get like three hours of sleep. So that was like probably the worst."
+    },
+    {
+      "start": 1347.72,
+      "end": 1360.12,
+      "speaker": "speaker_3",
+      "text": " Now I would say I usually go to bed at like between 11, between like let's say between 1045 and 12 is like my range now. And then I get up at like 7:30."
+    },
+    {
+      "start": 1361.24,
+      "end": 1361.56,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 1362.76,
+      "end": 1362.92,
+      "speaker": "UNKNOWN",
+      "text": " So"
+    },
+    {
+      "start": 1363.0,
+      "end": 1364.6,
+      "speaker": "speaker_1",
+      "text": " you've got to get a decent amount of sleep now."
+    },
+    {
+      "start": 1364.76,
+      "end": 1364.84,
+      "speaker": "speaker_3",
+      "text": " Yeah."
+    },
+    {
+      "start": 1365.08,
+      "end": 1372.68,
+      "speaker": "speaker_1",
+      "text": " So you don't feel like you feel like you're just physically like groggy and a little bit more slow moving, but you're still getting enough sleep."
+    },
+    {
+      "start": 1373.0,
+      "end": 1373.24,
+      "speaker": "speaker_3",
+      "text": " Yeah."
+    },
+    {
+      "start": 1373.88,
+      "end": 1374.12,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 1376.04,
+      "end": 1385.64,
+      "speaker": "speaker_1",
+      "text": " Then I want to talk about your appetite a little bit. I know you said more than half the days you either don't have as big of an appetite or you're overeating. Is it you're eating too much or eating too little?"
+    },
+    {
+      "start": 1385.96,
+      "end": 1405.24,
+      "speaker": "speaker_3",
+      "text": " I would say eating too little. Um, I um, I love eating, but um, when I'm at school, I find I don't have an appetite, I just am not hungry, and even if I am a little hungry, it just doesn't feel like"
+    },
+    {
+      "start": 1406.76,
+      "end": 1410.52,
+      "speaker": "speaker_3",
+      "text": " I usually won't have Lunch,"
+    },
+    {
+      "start": 1411.56,
+      "end": 1413.64,
+      "speaker": "speaker_3",
+      "text": " like sometimes I do, but like"
+    },
+    {
+      "start": 1414.84,
+      "end": 1428.28,
+      "speaker": "speaker_3",
+      "text": " more often than not, like what'll happen is like I'll get the thing, whatever it is, and then I'll like just won't be like alluring to me. And then I'll like try it. And then like, I'm not even very picky, but then I'll just like find something to like not really like about it."
+    },
+    {
+      "start": 1428.6,
+      "end": 1428.84,
+      "speaker": "speaker_1",
+      "text": " And then"
+    },
+    {
+      "start": 1429.0,
+      "end": 1443.8,
+      "speaker": "speaker_3",
+      "text": " I'll just like find myself wasting food. And then there will be an occasional like day when I, when it's something I really like, and then I'll have it, and that'll be fine. I eat like breakfast very well, and I eat dinner very well, and I eat breakfast, breakfast, lunch, and dinner very well on the weekends. But I would just say that, like, during school, I'm not a big"
+    },
+    {
+      "start": 1444.2,
+      "end": 1445.16,
+      "speaker": "speaker_1",
+      "text": " during school. Okay."
+    },
+    {
+      "start": 1453.24,
+      "end": 1453.56,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 1460.84,
+      "end": 1462.52,
+      "speaker": "speaker_1",
+      "text": " Okay. Um,"
+    },
+    {
+      "start": 1464.12,
+      "end": 1475.96,
+      "speaker": "speaker_1",
+      "text": " and you also said that you have trouble concentrating on things like watching TV. The example that was on the forum was reading the newspaper. Do you read the newspaper?"
+    },
+    {
+      "start": 1477.56,
+      "end": 1477.64,
+      "speaker": "speaker_1",
+      "text": " Yeah,"
+    },
+    {
+      "start": 1479.0,
+      "end": 1479.8,
+      "speaker": "speaker_3",
+      "text": " do not"
+    },
+    {
+      "start": 1480.44,
+      "end": 1480.68,
+      "speaker": "speaker_1",
+      "text": " read the"
+    },
+    {
+      "start": 1480.68,
+      "end": 1483.24,
+      "speaker": "speaker_3",
+      "text": " newspaper, but wait, what were"
+    },
+    {
+      "start": 1483.8,
+      "end": 1499.64,
+      "speaker": "speaker_1",
+      "text": " the examples were reading the newspaper or watching television? Like you have trouble concentrating on things like that, like reading the newspaper or watching TV. And you said that happens to you nearly every day. Not reading the newspaper specifically, just those types of activities that you find yourself having trouble concentrating on."
+    },
+    {
+      "start": 1500.36,
+      "end": 1508.04,
+      "speaker": "speaker_3",
+      "text": " yeah, I actually maybe think I feel like I maybe actually misinterpreted that because I actually would say I am."
+    },
+    {
+      "start": 1509.0,
+      "end": 1509.16,
+      "speaker": "UNKNOWN",
+      "text": " I"
+    },
+    {
+      "start": 1509.16,
+      "end": 1515.56,
+      "speaker": "speaker_3",
+      "text": " don't read the newspaper. I do think if I were like forced to read the newspaper, I don't think I would be able to concentrate very well"
+    },
+    {
+      "start": 1516.04,
+      "end": 1516.28,
+      "speaker": "speaker_1",
+      "text": " on"
+    },
+    {
+      "start": 1516.28,
+      "end": 1517.4,
+      "speaker": "speaker_3",
+      "text": " it. Um,"
+    },
+    {
+      "start": 1518.68,
+      "end": 1521.4,
+      "speaker": "speaker_3",
+      "text": " but I am very good at concentrating on watching TV."
+    },
+    {
+      "start": 1521.88,
+      "end": 1522.6,
+      "speaker": "speaker_1",
+      "text": " That's like the"
+    },
+    {
+      "start": 1522.6,
+      "end": 1527.4,
+      "speaker": "speaker_3",
+      "text": " one thing that like I can watch like a three-hour movie that is like"
+    },
+    {
+      "start": 1528.6,
+      "end": 1540.68,
+      "speaker": "speaker_3",
+      "text": " generally not considered to be extremely riveting, like without having an issue. Like, I'm TV and movies, I find very easy to watch, but like, when it comes to reading, I have more difficulty concentrating."
+    },
+    {
+      "start": 1541.0,
+      "end": 1551.16,
+      "speaker": "speaker_1",
+      "text": " And maybe is it because like the TV is interested, like what you're watching, you're interested in, or you want to watch it, something like that. Do you find like when it's something that you're really into,"
+    },
+    {
+      "start": 1552.68,
+      "end": 1554.68,
+      "speaker": "speaker_1",
+      "text": " like you can focus on it more?"
+    },
+    {
+      "start": 1555.32,
+      "end": 1556.6,
+      "speaker": "speaker_3",
+      "text": " Yes, I would say that."
+    },
+    {
+      "start": 1557.96,
+      "end": 1563.88,
+      "speaker": "speaker_3",
+      "text": " I'm just also very, I really like movies and I also do theater. So, like, I'm very into like art"
+    },
+    {
+      "start": 1564.52,
+      "end": 1564.76,
+      "speaker": "speaker_1",
+      "text": " and"
+    },
+    {
+      "start": 1564.76,
+      "end": 1568.28,
+      "speaker": "speaker_3",
+      "text": " like visual media. So, I and I've also just like"
+    },
+    {
+      "start": 1569.4,
+      "end": 1575.0,
+      "speaker": "speaker_3",
+      "text": " my brother really likes movies and like he always used to like show them to me when I was very young. So, I'm just very used to watching movies and I just feel"
+    },
+    {
+      "start": 1575.0,
+      "end": 1575.24,
+      "speaker": "speaker_1",
+      "text": " like I"
+    },
+    {
+      "start": 1575.24,
+      "end": 1594.6,
+      "speaker": "speaker_3",
+      "text": " have a very good attention span when it comes to movies and shows. And I also, I just like find movies very interesting. I just find like visual entertainment, like watching people do stuff. I think that's super interesting. So, when and with reading, like if I'm not a huge reader, like I don't read a lot of books, but like in school and just generally, if I find something interesting, I won't"
+    },
+    {
+      "start": 1594.6,
+      "end": 1594.92,
+      "speaker": "UNKNOWN",
+      "text": " have"
+    },
+    {
+      "start": 1594.92,
+      "end": 1596.44,
+      "speaker": "speaker_3",
+      "text": " that much difficulty reading it."
+    },
+    {
+      "start": 1596.76,
+      "end": 1596.92,
+      "speaker": "speaker_1",
+      "text": " Okay."
+    },
+    {
+      "start": 1599.24,
+      "end": 1601.8,
+      "speaker": "speaker_1",
+      "text": " All right. And then the last thing on this was:"
+    },
+    {
+      "start": 1603.0,
+      "end": 1619.88,
+      "speaker": "speaker_1",
+      "text": " you said you move or speak so slowly that other people could have noticed, or the opposite? Like you're being super fidgety or restless that you've been moving around a lot more than usual. You said more than half the days. I assume, since we already talked about that, you fidget a lot. Is it more the fast-paced and fast-moving than the slow-moving?"
+    },
+    {
+      "start": 1620.36,
+      "end": 1620.68,
+      "speaker": "speaker_3",
+      "text": " yeah,"
+    },
+    {
+      "start": 1621.0,
+      "end": 1625.72,
+      "speaker": "speaker_1",
+      "text": " okay, and I know you said you shake your leg and pick the skin on your nails mostly,"
+    },
+    {
+      "start": 1626.04,
+      "end": 1626.6,
+      "speaker": "speaker_3",
+      "text": " yes,"
+    },
+    {
+      "start": 1626.92,
+      "end": 1627.24,
+      "speaker": "speaker_1",
+      "text": " okay,"
+    },
+    {
+      "start": 1633.32,
+      "end": 1633.64,
+      "speaker": "speaker_1",
+      "text": " okay,"
+    },
+    {
+      "start": 1638.44,
+      "end": 1638.68,
+      "speaker": "speaker_1",
+      "text": " okay."
+    },
+    {
+      "start": 1642.44,
+      "end": 1673.32,
+      "speaker": "speaker_1",
+      "text": " Um, all right, now going into some of those other reports that you did that were those online things, um, On one of them, I noticed that you answered items really quickly. Did you answer all them, but did you feel like you were like rushing through it? Like on things like that, not necessarily this specific measure, but like do you feel like you tend to rush through and pick answers really fast, or are you just able to like that was a self-report and you know to quick, like you know what applies to you and you knew which answer to select?"
+    },
+    {
+      "start": 1674.28,
+      "end": 1675.96,
+      "speaker": "speaker_3",
+      "text": " I would say like"
+    },
+    {
+      "start": 1677.56,
+      "end": 1686.44,
+      "speaker": "speaker_3",
+      "text": " because I remember when I was doing it, I wasn't in a rush or anything. Like, I didn't have like a particular intention to get it over with. I would just say,"
+    },
+    {
+      "start": 1687.08,
+      "end": 1687.24,
+      "speaker": "UNKNOWN",
+      "text": " I"
+    },
+    {
+      "start": 1687.24,
+      "end": 1688.92,
+      "speaker": "speaker_3",
+      "text": " mean, I don't remember that well, but like, from"
+    },
+    {
+      "start": 1688.92,
+      "end": 1689.16,
+      "speaker": "speaker_1",
+      "text": " what I"
+    },
+    {
+      "start": 1689.16,
+      "end": 1700.36,
+      "speaker": "speaker_3",
+      "text": " do remember, I would say that I just felt fairly like sure of, I mean, because I did it quickly, maybe it's very likely that maybe some are like a bit"
+    },
+    {
+      "start": 1701.96,
+      "end": 1713.4,
+      "speaker": "speaker_3",
+      "text": " not in full, completely concise consideration, but I would say that it was mostly a result of like, I felt pretty like, oh, well, I would say this. Like, you know, like, there were a few things that I had to really linger on, I would say."
+    },
+    {
+      "start": 1713.72,
+      "end": 1715.24,
+      "speaker": "speaker_1",
+      "text": " Okay, makes sense."
+    },
+    {
+      "start": 1716.6,
+      "end": 1722.52,
+      "speaker": "speaker_1",
+      "text": " Overall, it seems like you felt like you're more like hyperactive or impulsive than inattentive."
+    },
+    {
+      "start": 1722.84,
+      "end": 1723.0,
+      "speaker": "speaker_3",
+      "text": " Yeah."
+    },
+    {
+      "start": 1723.24,
+      "end": 1729.88,
+      "speaker": "speaker_1",
+      "text": " Is that true? Or do you feel like both you're both inattentive and hyperactive?"
+    },
+    {
+      "start": 1731.48,
+      "end": 1733.96,
+      "speaker": "speaker_3",
+      "text": " By inattentive, do you mean like"
+    },
+    {
+      "start": 1735.8,
+      "end": 1737.64,
+      "speaker": "speaker_3",
+      "text": " difficulty like paying attention?"
+    },
+    {
+      "start": 1738.2,
+      "end": 1740.52,
+      "speaker": "speaker_1",
+      "text": " Like not paying attention to things as as much,"
+    },
+    {
+      "start": 1742.12,
+      "end": 1747.96,
+      "speaker": "speaker_3",
+      "text": " I would say it's a mixture. I would say more often than not, I'm attentive. Um,"
+    },
+    {
+      "start": 1749.56,
+      "end": 1766.76,
+      "speaker": "speaker_3",
+      "text": " I would say there are some things that for me, I find like I'm gonna be honest: like, sometimes in some classes and some periods, I know, or at least feel very confidently that I don't have to be paying the utmost attention at that time."
+    },
+    {
+      "start": 1767.08,
+      "end": 1767.24,
+      "speaker": "speaker_1",
+      "text": " Yeah,"
+    },
+    {
+      "start": 1767.64,
+      "end": 1796.92,
+      "speaker": "speaker_3",
+      "text": " there, like, there are going to be some, like, you know, math classes, for example, where I know that I do have to pay attention and it'll be hard to pay attention, but it's sort of something that I have to force myself to do. But I would say that if I were tracking my attentiveness, like in general, there are going to be multiple points in the day where I'm not attentive, but I wouldn't say that it's something that's like entirely out of my control. Like, sometimes I just sort of let it happen because I know that it's not going to be the best investment of my energy. I would say, sometimes I would say a lot of the time, like"
+    },
+    {
+      "start": 1797.56,
+      "end": 1797.72,
+      "speaker": "UNKNOWN",
+      "text": " for"
+    },
+    {
+      "start": 1797.88,
+      "end": 1799.64,
+      "speaker": "speaker_3",
+      "text": " topics that don't interest me as much as others."
+    }
+  ]
+}
