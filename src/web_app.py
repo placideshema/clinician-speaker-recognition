@@ -7,10 +7,17 @@ from pathlib import Path
 import tempfile
 import threading
 from urllib.parse import unquote, urlparse
+import os
 import uuid
 
 from src.model_ids import PARAKEET_MODEL, SORTFORMER_MODEL, TITANET_MODEL
-from src.nemo_pipeline import clean_speaker_intervals, decode_audio, diarize, speaker_embeddings, transcribe
+from src.nemo_pipeline import (
+    analyze_conversation,
+    clean_speaker_intervals,
+    decode_audio,
+    diarize,
+    speaker_embeddings,
+)
 from src.speaker_identification import (
     create_profile,
     load_profile,
@@ -20,6 +27,9 @@ from src.speaker_identification import (
 )
 from src.transcript_storage import (
     DEFAULT_TRANSCRIPT_DIRECTORY,
+    post_patient_text,
+    save_classifier_result,
+    save_speaker_transcript,
     save_transcript,
     transcript_paths,
 )
@@ -55,13 +65,17 @@ def _display_path(path: Path) -> str:
 def serialize_analysis(
     turns: list[tuple[float, float, str]],
     embeddings: dict,
-    profile_path: Path,
+    profile_path: Path | None,
     threshold: float,
     transcript: list[dict] | None = None,
     source: str = "upload",
 ) -> dict:
-    profile = load_profile(profile_path, expected_model_id=TITANET_MODEL)
-    matches = match_speakers(embeddings, profile, threshold)
+    if profile_path is None:
+        profile = None
+        matches = []
+    else:
+        profile = load_profile(profile_path, expected_model_id=TITANET_MODEL)
+        matches = match_speakers(embeddings, profile, threshold)
     match_by_label = {match.speaker_label: match for match in matches}
 
     segments = [
@@ -73,7 +87,7 @@ def serialize_analysis(
         for start, end, speaker in turns
     ]
     return {
-        "clinician_id": profile.clinician_id,
+        "clinician_id": profile.clinician_id if profile is not None else None,
         "threshold": threshold,
         "source": source,
         "speakers": [
@@ -138,11 +152,11 @@ def run_job(
             audio_path = Path(directory) / f"audio{suffix}"
             audio_path.write_bytes(audio_content)
             with _inference_lock:
-                update_job(job_id, progress=6, phase="Decoding audio")
-                audio = decode_audio(audio_path, Path(directory) / "decoded.wav")
-                update_job(job_id, progress=12, phase="Detecting speakers with Sortformer")
-                turns = diarize(audio)
                 if task == "enroll":
+                    update_job(job_id, progress=6, phase="Decoding audio")
+                    audio = decode_audio(audio_path, Path(directory) / "decoded.wav")
+                    update_job(job_id, progress=12, phase="Detecting speakers with Sortformer")
+                    turns = diarize(audio)
                     intervals = clean_speaker_intervals(turns)
                     eligible = [
                         speaker for speaker, spans in intervals.items()
@@ -153,10 +167,9 @@ def run_job(
                             "Enrollment requires one detected speaker with at least one "
                             "second of non-overlapping speech. Use a clinician-only recording."
                         )
-                update_job(job_id, progress=45, phase="Extracting TitaNet speaker embeddings")
-                embeddings = speaker_embeddings(audio, turns)
-
                 if task == "enroll":
+                    update_job(job_id, progress=45, phase="Extracting TitaNet speaker embeddings")
+                    embeddings = speaker_embeddings(audio, turns)
                     if eligible[0] not in embeddings:
                         raise ValueError(
                             "Not enough non-overlapping speech to enroll the clinician."
@@ -174,8 +187,16 @@ def run_job(
                         "message": "Clinician voice profile saved locally.",
                     }
                 else:
-                    update_job(job_id, progress=60, phase="Transcribing speech with Parakeet")
-                    transcript = transcribe(audio, turns)
+                    update_job(job_id, progress=12, phase="Analyzing with Sortformer and Parakeet")
+                    analysis = analyze_conversation(
+                        audio_path,
+                        profile_path=profile_path,
+                        threshold=threshold or 0.75,
+                    )
+                    turns = analysis["turns"]
+                    embeddings = analysis["embeddings"]
+                    transcript = analysis["transcript"]
+                    update_job(job_id, progress=60, phase="Finishing speaker analysis")
 
             if task != "enroll":
                 update_job(job_id, progress=95, phase="Matching speakers and saving transcript")
@@ -202,13 +223,41 @@ def run_job(
                             "speaker_embedding_model": TITANET_MODEL,
                         },
                     )
+                    patient_path = save_speaker_transcript(
+                        result,
+                        TRANSCRIPT_DIRECTORY,
+                        speaker="speaker_0",
+                        filename="patients.txt",
+                    )
+                    classifier_endpoint = os.getenv(
+                        "MH_CLASSIFIER_URL",
+                        "https://mh-classifier.onrender.com/predict",
+                    )
+                    classifier_response = post_patient_text(
+                        patient_path.read_text(encoding="utf-8"),
+                        classifier_endpoint,
+                        api_key=os.getenv("MH_CLASSIFIER_API_KEY"),
+                    )
+                    result["classifier"] = {
+                        "endpoint": classifier_endpoint,
+                        **classifier_response,
+                    }
+                    result_text_path = save_classifier_result(
+                        result["classifier"],
+                        TRANSCRIPT_DIRECTORY,
+                        filename="result.txt",
+                    )
                     result["saved_files"] = {
                         "json": _display_path(saved["json"]),
                         "text": _display_path(saved["text"]),
+                        "patient_text": _display_path(patient_path),
+                        "result_text": _display_path(result_text_path),
                     }
                     result["download"] = {
                         "json": f"/api/transcripts/{job_id}.json",
                         "text": f"/api/transcripts/{job_id}.txt",
+                        "patients_text": "/api/transcripts/patients.txt",
+                        "result_text": "/api/transcripts/result.txt",
                     }
                 except Exception as save_error:
                     logging.exception("Saving the transcript failed")
@@ -466,12 +515,15 @@ class SpeakerRecognitionHandler(BaseHTTPRequestHandler):
         return self._queue_analysis(fields, task="live-analyze")
 
     def _queue_analysis(self, fields, task: str = "analyze") -> str:
-        profile_name = self._required_text(fields, "profile")
-        profile_path = (PROFILE_DIRECTORY / profile_name).resolve()
-        if profile_path.parent != PROFILE_DIRECTORY.resolve():
-            raise ValueError("Invalid clinician profile selection.")
-        if profile_path.suffix != ".npz" or not profile_path.is_file():
-            raise ValueError("Select an existing clinician profile.")
+        profile_value = fields.get("profile")
+        profile_name = profile_value[1].decode("utf-8").strip() if profile_value else ""
+        profile_path = None
+        if profile_name:
+            profile_path = (PROFILE_DIRECTORY / profile_name).resolve()
+            if profile_path.parent != PROFILE_DIRECTORY.resolve():
+                raise ValueError("Invalid clinician profile selection.")
+            if profile_path.suffix != ".npz" or not profile_path.is_file():
+                raise ValueError("Select an existing clinician profile.")
 
         try:
             threshold = float(self._required_text(fields, "threshold"))

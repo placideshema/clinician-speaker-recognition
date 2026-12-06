@@ -133,7 +133,11 @@ line to seek the original audio. Transcription is automatic and may contain
 errors. Enrollment and analysis run as background jobs; progress indicates
 the current stage rather than exact completion percentage. Model checkpoints
 download on first use; set `HF_HUB_OFFLINE=1` after downloading them to prevent
-network access. Audio stays local and temporary uploads are removed afterward.
+network access for model downloads. Audio stays local and temporary uploads are removed afterward.
+The web app sends the timestamp-free `speaker_0` transcript to the classifier
+at `MH_CLASSIFIER_URL` (defaults to the hosted `/predict` endpoint). If the
+endpoint requires authentication, set `MH_CLASSIFIER_API_KEY` in the web app's
+environment. The latest classifier result is saved to `transcripts/result.txt`.
 The new profiles are stored in `models/titanet_clinician_profiles/`. Existing
 pyannote profiles in `models/clinician_profiles/` are not compatible; re-enroll
 the clinician rather than overwriting or reusing them. Both directories and

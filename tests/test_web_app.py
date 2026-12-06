@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import uuid
 from pathlib import Path
 from unittest.mock import patch
 
@@ -8,6 +9,7 @@ import numpy as np
 from src.model_ids import TITANET_MODEL
 from src.speaker_identification import create_profile, save_profile
 from src.web_app import (
+    SpeakerRecognitionHandler,
     _jobs,
     _jobs_lock,
     parse_multipart,
@@ -99,6 +101,61 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual(result["segments"][0]["start"], 0.2)
         self.assertEqual(result["duration"], 2.4)
         self.assertEqual(result["transcript"], transcript)
+
+    def test_analysis_profile_field_is_optional(self):
+        handler = object.__new__(SpeakerRecognitionHandler)
+        fields = {
+            "threshold": (None, b"0.75"),
+            "audio": ("ami_full.wav", b"audio-data"),
+        }
+        with patch("src.web_app.start_job", return_value="profile-free-job") as start_job:
+            job_id = handler._queue_analysis(fields)
+
+        self.assertEqual(job_id, "profile-free-job")
+        self.assertIsNone(start_job.call_args.kwargs["profile_path"])
+
+    def test_analysis_saves_classifier_response_using_environment_key(self):
+        job_id = uuid.uuid4().hex
+        analysis = {
+            "turns": [(0.2, 1.5, "speaker_0")],
+            "embeddings": {},
+            "transcript": [
+                {"start": 0.2, "end": 1.5, "speaker": "speaker_0", "text": "Example text."}
+            ],
+        }
+        with _jobs_lock:
+            _jobs[job_id] = {"progress": 0}
+        try:
+            with (
+                tempfile.TemporaryDirectory() as directory,
+                patch("src.web_app.TRANSCRIPT_DIRECTORY", Path(directory)),
+                patch("src.web_app.analyze_conversation", return_value=analysis),
+                patch.dict("os.environ", {
+                    "MH_CLASSIFIER_URL": "https://example.test/predict",
+                    "MH_CLASSIFIER_API_KEY": "test-key",
+                }),
+                patch("src.transcript_storage.urllib.request.urlopen") as urlopen,
+            ):
+                response = urlopen.return_value.__enter__.return_value
+                response.status = 200
+                response.read.return_value = (
+                    b'{"prediction":"example","probabilities":{"example":0.8,"other":0.2}}'
+                )
+                run_job(job_id, "analyze", ".wav", b"audio")
+
+                request = urlopen.call_args.args[0]
+                self.assertEqual(request.full_url, "https://example.test/predict")
+                self.assertEqual(request.get_header("X-api-key"), "test-key")
+                self.assertEqual(
+                    (Path(directory) / "result.txt").read_text(encoding="utf-8"),
+                    "Prediction: example\nProbabilities:\nexample: 80.00%\nother: 20.00%\n",
+                )
+                result = _jobs[job_id]["result"]
+                self.assertEqual(result["download"]["result_text"], "/api/transcripts/result.txt")
+                self.assertEqual(Path(result["saved_files"]["result_text"]).name, "result.txt")
+        finally:
+            with _jobs_lock:
+                _jobs.pop(job_id, None)
 
     def test_enrollment_rejects_multiple_detected_speakers(self):
         job_id = "test-enrollment-job"

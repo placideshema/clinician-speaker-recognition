@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import re
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -110,6 +111,101 @@ def format_transcript_text(
     else:
         lines.append("No speech was transcribed.")
     return "\n".join(lines) + "\n"
+
+
+def format_speaker_transcript_text(result: dict[str, Any], speaker: str) -> str:
+    """Render only transcript rows for one speaker as plain text."""
+    rendered = []
+    for row in result.get("transcript") or []:
+        if row.get("speaker") != speaker:
+            continue
+        text = str(row.get("text", "")).strip()
+        if text:
+            rendered.append(text)
+    return "\n".join(rendered) + ("\n" if rendered else "")
+
+
+def post_patient_text(
+    patient_text: str,
+    endpoint: str,
+    *,
+    api_key: str | None = None,
+    timeout_seconds: float = 30.0,
+) -> dict[str, Any]:
+    """POST timestamp-free patient text as JSON and return status/body metadata."""
+    payload = json.dumps({"text": patient_text}).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["X-API-Key"] = api_key
+    request = urllib.request.Request(
+        endpoint,
+        data=payload,
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+            body = response.read().decode("utf-8")
+            result = {"status": response.status, "body": body}
+    except Exception as exc:
+        return {"status": None, "error": str(exc)}
+
+    try:
+        result["json"] = json.loads(body)
+    except json.JSONDecodeError:
+        result["json"] = None
+    return result
+
+
+def format_classifier_result_text(classifier: dict[str, Any]) -> str:
+    """Render a classifier response as readable plain text."""
+    classifier_json = classifier.get("json") if isinstance(classifier, dict) else None
+    if not isinstance(classifier_json, dict):
+        error = classifier.get("error") if isinstance(classifier, dict) else None
+        return f"Prediction unavailable: {error or 'No classifier response'}\n"
+
+    prediction = classifier_json.get("prediction")
+    probabilities = classifier_json.get("probabilities") or {}
+    lines = [f"Prediction: {prediction or 'Unavailable'}", "Probabilities:"]
+    for label, probability in sorted(
+        probabilities.items(),
+        key=lambda item: item[1],
+        reverse=True,
+    ):
+        lines.append(f"{label}: {float(probability) * 100:.2f}%")
+    return "\n".join(lines) + "\n"
+
+
+def save_classifier_result(
+    classifier: dict[str, Any],
+    directory: str | Path,
+    *,
+    filename: str = "result.txt",
+) -> Path:
+    """Write the classifier prediction and probabilities to one text file."""
+    validate_session_id(Path(filename).stem)
+    path = Path(directory) / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(format_classifier_result_text(classifier), encoding="utf-8")
+    return path
+
+
+def save_speaker_transcript(
+    result: dict[str, Any],
+    directory: str | Path,
+    *,
+    speaker: str,
+    filename: str,
+) -> Path:
+    """Write a plain-text transcript containing only one speaker."""
+    validate_session_id(Path(filename).stem)
+    path = Path(directory) / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        format_speaker_transcript_text(result, speaker),
+        encoding="utf-8",
+    )
+    return path
 
 
 def build_transcript_record(

@@ -1,10 +1,13 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
 from src.transcript_storage import (
+    format_speaker_transcript_text,
+    post_patient_text,
     format_transcript_text,
     save_transcript,
     session_id_for_audio,
@@ -79,6 +82,29 @@ class TranscriptStorageTests(unittest.TestCase):
         self.assertIn("0.20s -> 1.00s SPEAKER_00 [clinician]: Hello.", text)
         self.assertIn("1.60s -> 2.40s SPEAKER_01 [unknown]: Hi.", text)
         self.assertIn("not automatically classified as patients", text)
+
+    def test_speaker_only_text_contains_only_requested_speaker(self):
+        text = format_speaker_transcript_text(RESULT, "SPEAKER_00")
+        self.assertIn("Hello.", text)
+        self.assertNotIn("0.20s", text)
+        self.assertNotIn("Hi.", text)
+
+    def test_post_patient_text_sends_text_payload(self):
+        with patch("src.transcript_storage.urllib.request.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.status = 200
+            urlopen.return_value.__enter__.return_value.read.return_value = b'{"prediction":"Anxiety","probabilities":{"Anxiety":0.97}}'
+            result = post_patient_text(
+                "I can't stop worrying",
+                "http://127.0.0.1:8000/predict",
+                api_key="test-key",
+            )
+
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, "http://127.0.0.1:8000/predict")
+        self.assertEqual(request.get_header("Content-type"), "application/json")
+        self.assertEqual(request.get_header("X-api-key"), "test-key")
+        self.assertEqual(json.loads(request.data), {"text": "I can't stop worrying"})
+        self.assertEqual(result["json"]["prediction"], "Anxiety")
 
     def test_empty_transcript_is_reported_in_text(self):
         text = format_transcript_text(

@@ -116,6 +116,11 @@
       .axis span:last-child { transform: translateX(-100%); }
       .transcript { margin-top: 25px; }
       .transcript-list { display: grid; max-height: 430px; gap: 7px; overflow-y: auto; }
+      .classifier-result { display: grid; gap: 8px; border: 1px solid #dfe5de; border-radius: 8px; background: #fbfcfa; padding: 16px; }
+      .classifier-result h3 { margin: 0; font-size: 15px; }
+      .classifier-prediction { margin: 0; font-size: 18px; font-weight: 700; }
+      .classifier-probability { font-size: 13px; color: #4d5e55; }
+      .classifier-error { margin: 0; color: #8a3f32; font-size: 13px; }
       .transcript-line { display: grid; grid-template-columns: 64px minmax(120px, 175px) minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: #fcfdfc; font: inherit; text-align: left; cursor: pointer; }
       .transcript-line:hover, .transcript-line.active { border-color: #9bc9ad; background: #f0f8f3; }
       .transcript-line:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -440,7 +445,50 @@
           grid.append(card);
         }
         renderTimeline();
+        renderClassifier();
         renderTranscript();
+      }
+
+      function renderClassifier() {
+        let panel = $("classifier-result");
+        if (!panel) {
+          panel = document.createElement("section");
+          panel.id = "classifier-result";
+          panel.className = "classifier-result";
+          const transcriptWrap = $("transcript-wrap");
+          $("results")?.insertBefore(panel, transcriptWrap);
+        }
+        panel.replaceChildren();
+
+        const classifier = analysis.classifier;
+        if (!classifier) return;
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Mental-health classifier";
+        panel.append(heading);
+
+        if (classifier.error) {
+          const error = document.createElement("p");
+          error.className = "classifier-error";
+          error.textContent = `Prediction unavailable: ${classifier.error}`;
+          panel.append(error);
+          return;
+        }
+
+        const prediction = classifier.json?.prediction;
+        const probabilities = classifier.json?.probabilities || {};
+        const value = document.createElement("p");
+        value.className = "classifier-prediction";
+        value.textContent = prediction ? `Prediction: ${prediction}` : "Prediction unavailable";
+        panel.append(value);
+
+        for (const [label, probability] of Object.entries(probabilities)
+          .sort((left, right) => right[1] - left[1])) {
+          const row = document.createElement("div");
+          row.className = "classifier-probability";
+          row.textContent = `${label}: ${(probability * 100).toFixed(2)}%`;
+          panel.append(row);
+        }
       }
 
       function renderTranscript() {

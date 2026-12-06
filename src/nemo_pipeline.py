@@ -4,6 +4,8 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 import subprocess
+import tempfile
+import time
 from types import SimpleNamespace
 
 import numpy as np
@@ -12,6 +14,7 @@ import soundfile as sf
 from src.model_ids import PARAKEET_MODEL, SORTFORMER_MODEL, TITANET_MODEL
 from src.speaker_alignment import align_words
 from src.speaker_embedding import normalize_embedding
+from src.speaker_identification import load_profile, match_speakers
 
 SAMPLE_RATE = 16000
 
@@ -130,6 +133,52 @@ def speaker_embeddings(
         if vectors:
             embeddings[speaker] = normalize_embedding(np.mean(vectors, axis=0))
     return embeddings
+
+
+def analyze_conversation(
+    audio_path: str | Path,
+    profile_path: str | Path | None = None,
+    threshold: float = 0.75,
+    transcribe_audio: bool = True,
+) -> dict:
+    """Decode, diarize, and transcribe; add TitaNet matching only when requested."""
+    audio_path = Path(audio_path)
+    if not audio_path.is_file():
+        raise FileNotFoundError(f"Audio file not found: {audio_path}")
+
+    timings = {}
+
+    started = time.perf_counter()
+    with tempfile.TemporaryDirectory(prefix="clinician-analysis-") as directory:
+        decoded_path = Path(directory) / "decoded.wav"
+        audio = decode_audio(audio_path, decoded_path)
+        timings["decode"] = time.perf_counter() - started
+
+        started = time.perf_counter()
+        turns = diarize(audio)
+        timings["diarization"] = time.perf_counter() - started
+
+        started = time.perf_counter()
+        transcript = transcribe(audio, turns) if transcribe_audio else []
+        timings["transcription"] = time.perf_counter() - started
+
+        embeddings = {}
+        matches = []
+        if profile_path is not None:
+            started = time.perf_counter()
+            profile = load_profile(Path(profile_path), expected_model_id=TITANET_MODEL)
+            embeddings = speaker_embeddings(audio, turns)
+            matches = match_speakers(embeddings, profile, threshold)
+            timings["identification"] = time.perf_counter() - started
+
+    return {
+        "turns": turns,
+        "transcript": transcript,
+        "embeddings": embeddings,
+        "matches": matches,
+        "timings": timings,
+        "duration": len(audio) / SAMPLE_RATE,
+    }
 
 
 def transcribe(audio: np.ndarray, turns: list[tuple[float, float, str]]) -> list[dict]:
