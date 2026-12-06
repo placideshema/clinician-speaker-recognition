@@ -233,6 +233,7 @@ def run_job(
                         "MH_CLASSIFIER_URL",
                         "https://mh-classifier.onrender.com/predict",
                     )
+                    update_job(job_id, progress=97, phase="Waiting for classifier prediction")
                     classifier_response = post_patient_text(
                         patient_path.read_text(encoding="utf-8"),
                         classifier_endpoint,

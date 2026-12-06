@@ -116,10 +116,17 @@
       .axis span:last-child { transform: translateX(-100%); }
       .transcript { margin-top: 25px; }
       .transcript-list { display: grid; max-height: 430px; gap: 7px; overflow-y: auto; }
-      .classifier-result { display: grid; gap: 8px; border: 1px solid #dfe5de; border-radius: 8px; background: #fbfcfa; padding: 16px; }
-      .classifier-result h3 { margin: 0; font-size: 15px; }
-      .classifier-prediction { margin: 0; font-size: 18px; font-weight: 700; }
-      .classifier-probability { font-size: 13px; color: #4d5e55; }
+      .classifier-result { margin-bottom: 22px; padding: clamp(16px, 4vw, 26px); }
+      .classifier-result h3 { margin: 0 0 6px; font-size: 18px; }
+      .classifier-source { margin: 0; color: var(--muted); font-size: 12px; }
+      .classifier-prediction { margin: 14px 0; font-size: 22px; font-weight: 750; }
+      .classifier-chart { display: grid; gap: 12px; }
+      .classifier-row { display: grid; gap: 5px; }
+      .classifier-label { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+      .classifier-label strong { font-variant-numeric: tabular-nums; }
+      .classifier-track { height: 10px; overflow: hidden; border-radius: 999px; background: #e9efeb; }
+      .classifier-fill { display: block; height: 100%; border-radius: inherit; background: #629d8b; }
+      .classifier-row.predicted .classifier-fill { background: #176b52; }
       .classifier-error { margin: 0; color: #8a3f32; font-size: 13px; }
       .transcript-line { display: grid; grid-template-columns: 64px minmax(120px, 175px) minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: #fcfdfc; font: inherit; text-align: left; cursor: pointer; }
       .transcript-line:hover, .transcript-line.active { border-color: #9bc9ad; background: #f0f8f3; }
@@ -183,8 +190,8 @@
             <span class="step-no">02</span>
             <div><h3>Analyze a conversation</h3><p>Diarize the audio and compare each speaker with an enrolled profile.</p></div>
           </div>
-          <label for="profile">Clinician profile</label>
-          <select id="profile" name="profile" required>
+          <label for="profile">Clinician profile (optional)</label>
+          <select id="profile" name="profile">
             <option value="">Loading profiles…</option>
           </select>
           <label for="conversation-audio">Conversation audio</label>
@@ -211,6 +218,12 @@
       <aside class="notice">
         <strong>Research prototype.</strong> Voice profiles are sensitive biometric data. This app listens only on localhost, processes audio on this computer, and removes temporary uploads after each request. Similarity matches are experimental; unknown speakers are not automatically labeled as patients.
       </aside>
+
+      <section class="card classifier-result" id="classifier-result" aria-labelledby="classifier-heading" hidden>
+        <h3 id="classifier-heading">Mental-health classifier</h3>
+        <p class="classifier-source" id="classifier-source"></p>
+        <div id="classifier-output" aria-live="polite"></div>
+      </section>
 
       <section class="card results" id="results" aria-live="polite">
         <div class="results-head">
@@ -254,6 +267,7 @@
       let audioUrl = null;
       let timelineDuration = 0;
       let resizeObserver = null;
+      const savedClassifierRequest = new AbortController();
 
       threshold.addEventListener("input", () => {
         thresholdValue.value = Number(threshold.value).toFixed(2);
@@ -366,6 +380,8 @@
 
       $("#analyze-form").addEventListener("submit", async (event) => {
         event.preventDefault();
+        savedClassifierRequest.abort();
+        renderClassifier({}, "Current analysis", "Waiting for a prediction…");
         const form = event.currentTarget;
         const status = $("#analyze-status");
         const payload = await submitForm(
@@ -376,7 +392,11 @@
           form.querySelector("button"),
           "Analyzing audio…"
         );
-        if (!payload) return;
+        if (!payload) {
+          renderClassifier({ error: "Analysis did not finish." }, "Current analysis");
+          return;
+        }
+        renderClassifier(payload.classifier, "Current analysis");
         setStatus(status, "Processing complete. Preparing speaker visualization…");
         try {
           if (
@@ -396,8 +416,8 @@
           $("#audio-wrap").hidden = false;
           renderResults();
           resultSection.classList.add("visible");
-          setStatus(status, "Analysis complete. Review the scores, turns, and transcript below.");
-          resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          setStatus(status, "Analysis complete. Review the classifier and speaker analysis below.");
+          $("#classifier-result").scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (error) {
           console.error("Could not display analysis results:", error);
           setStatus(
@@ -445,50 +465,71 @@
           grid.append(card);
         }
         renderTimeline();
-        renderClassifier();
         renderTranscript();
       }
 
-      function renderClassifier() {
-        let panel = $("classifier-result");
-        if (!panel) {
-          panel = document.createElement("section");
-          panel.id = "classifier-result";
-          panel.className = "classifier-result";
-          const transcriptWrap = $("transcript-wrap");
-          $("results")?.insertBefore(panel, transcriptWrap);
-        }
+      function renderClassifier(classifier, source, pendingMessage) {
+        $("#classifier-result").hidden = false;
+        $("#classifier-source").textContent = source;
+        const panel = $("#classifier-output");
         panel.replaceChildren();
-
-        const classifier = analysis.classifier;
-        if (!classifier) return;
-
-        const heading = document.createElement("h3");
-        heading.textContent = "Mental-health classifier";
-        panel.append(heading);
-
-        if (classifier.error) {
-          const error = document.createElement("p");
-          error.className = "classifier-error";
-          error.textContent = `Prediction unavailable: ${classifier.error}`;
-          panel.append(error);
+        const prediction = classifier?.json?.prediction;
+        if (!prediction || prediction === "Unavailable") {
+          const message = document.createElement("p");
+          message.className = pendingMessage ? "status" : "classifier-error";
+          message.textContent = pendingMessage || (
+            classifier?.error ? `Prediction unavailable: ${classifier.error}` : "Prediction unavailable."
+          );
+          panel.append(message);
           return;
         }
 
-        const prediction = classifier.json?.prediction;
-        const probabilities = classifier.json?.probabilities || {};
         const value = document.createElement("p");
         value.className = "classifier-prediction";
-        value.textContent = prediction ? `Prediction: ${prediction}` : "Prediction unavailable";
+        value.textContent = `Prediction: ${prediction}`;
         panel.append(value);
 
-        for (const [label, probability] of Object.entries(probabilities)
+        const chart = document.createElement("div");
+        chart.className = "classifier-chart";
+        for (const [label, probability] of Object.entries(classifier.json.probabilities || {})
+          .filter(([, probability]) => Number.isFinite(probability) && probability >= 0 && probability <= 1)
           .sort((left, right) => right[1] - left[1])) {
           const row = document.createElement("div");
-          row.className = "classifier-probability";
-          row.textContent = `${label}: ${(probability * 100).toFixed(2)}%`;
-          panel.append(row);
+          row.className = "classifier-row";
+          row.classList.toggle("predicted", label === prediction);
+          const caption = document.createElement("div");
+          caption.className = "classifier-label";
+          const name = document.createElement("span");
+          name.textContent = label;
+          const percentage = document.createElement("strong");
+          percentage.textContent = `${(probability * 100).toFixed(2)}%`;
+          caption.append(name, percentage);
+          const track = document.createElement("div");
+          track.className = "classifier-track";
+          track.setAttribute("aria-hidden", "true");
+          const fill = document.createElement("span");
+          fill.className = "classifier-fill";
+          fill.style.width = `${probability * 100}%`;
+          track.append(fill);
+          row.append(caption, track);
+          chart.append(row);
         }
+        panel.append(chart);
+      }
+
+      async function loadSavedClassifier() {
+        const { signal } = savedClassifierRequest;
+        const response = await fetch("/api/transcripts/result.txt", { signal });
+        if (!response.ok) return;
+        const [firstLine, , ...rows] = (await response.text()).trim().split(/\r?\n/);
+        if (signal.aborted || !firstLine) return;
+        const prediction = firstLine.match(/^Prediction: (.+)$/)?.[1];
+        const probabilities = Object.fromEntries(rows.flatMap((row) => {
+          const match = row.match(/^(.+): (\d+(?:\.\d+)?)%$/);
+          return match ? [[match[1], Number(match[2]) / 100]] : [];
+        }));
+        const error = firstLine.match(/^Prediction unavailable: (.+)$/)?.[1];
+        renderClassifier({ json: { prediction, probabilities }, error }, "Latest saved result");
       }
 
       function renderTranscript() {
@@ -677,6 +718,10 @@
       audioPlayer.addEventListener("seeked", updatePlayhead);
       window.addEventListener("beforeunload", () => {
         if (audioUrl) URL.revokeObjectURL(audioUrl);
+      });
+
+      loadSavedClassifier().catch((error) => {
+        if (error.name !== "AbortError") console.error("Could not load the saved classifier result:", error);
       });
 
       refreshProfiles().catch((error) => {
